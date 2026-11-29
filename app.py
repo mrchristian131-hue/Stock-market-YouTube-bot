@@ -630,7 +630,7 @@ narration = (
         f"This is Mr. Christian with your Daily Market Update."
     )
 
-def market_rows(draw, start_y=230, font_size=34):
+    def market_rows(draw, start_y=230, font_size=34):
         y = start_y
         for market in markets:
             if "error" in market:
