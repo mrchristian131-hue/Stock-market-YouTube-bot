@@ -631,19 +631,19 @@ narration = (
     )
 
 def market_rows(draw, start_y=230, font_size=34):
-    y = start_y
-    for market in markets:
-        if "error" in market:
+        y = start_y
+        for market in markets:
+            if "error" in market:
                 draw.text((80, y), f"{market['name']}: data unavailable",
                           fill=(170, 180, 197), font=load_font(font_size))
-        else:
-             value_color = (55, 163, 27) if market["change"] >= 0 else (255, 51, 43)
-             sign = "+" if market["change"] >= 0 else ""
-             draw.text((80, y), market["name"], fill=(245, 247, 250), font=load_font(font_size))
-             draw.text((450, y), f"{market['price']:,.2f}", fill=(245, 247, 250), font=load_font(font_size))
-             draw.text((745, y), f"{sign}{market['change']:,.2f}", fill=value_color, font=load_font(font_size))
-             draw.text((985, y), f"{sign}{market['percent']:.2f}%", fill=value_color, font=load_font(font_size))
-        y += 100
+            else:
+                value_color = (55, 163, 27) if market["change"] >= 0 else (255, 51, 43)
+                sign = "+" if market["change"] >= 0 else ""
+                draw.text((80, y), market["name"], fill=(245, 247, 250), font=load_font(font_size))
+                draw.text((450, y), f"{market['price']:,.2f}", fill=(245, 247, 250), font=load_font(font_size))
+                draw.text((745, y), f"{sign}{market['change']:,.2f}", fill=value_color, font=load_font(font_size))
+                draw.text((985, y), f"{sign}{market['percent']:.2f}%", fill=value_color, font=load_font(font_size))
+            y += 100
 
 scenes = []
 
