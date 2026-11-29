@@ -630,10 +630,10 @@ narration = (
         f"This is Mr. Christian with your Daily Market Update."
     )
 
-    def market_rows(draw, start_y=230, font_size=34):
-        y = start_y
-        for market in markets:
-            if "error" in market:
+def market_rows(draw, start_y=230, font_size=34):
+    y = start_y
+    for market in markets:
+        if "error" in market:
                 draw.text((80, y), f"{market['name']}: data unavailable",
                           fill=(170, 180, 197), font=load_font(font_size))
             else:
