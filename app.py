@@ -630,332 +630,332 @@ narration = (
         f"This is Mr. Christian with your Daily Market Update."
     )
 
-def market_rows(draw, start_y=230, font_size=34):
-        y = start_y
-        for market in markets:
-            if "error" in market:
-                draw.text((80, y), f"{market['name']}: data unavailable",
-                          fill=(170, 180, 197), font=load_font(font_size))
-            else:
-                value_color = (55, 163, 27) if market["change"] >= 0 else (255, 51, 43)
-                sign = "+" if market["change"] >= 0 else ""
-                draw.text((80, y), market["name"], fill=(245, 247, 250), font=load_font(font_size))
-                draw.text((450, y), f"{market['price']:,.2f}", fill=(245, 247, 250), font=load_font(font_size))
-                draw.text((745, y), f"{sign}{market['change']:,.2f}", fill=value_color, font=load_font(font_size))
-                draw.text((985, y), f"{sign}{market['percent']:.2f}%", fill=value_color, font=load_font(font_size))
-            y += 100
+    def market_rows(draw, start_y=230, font_size=34):
+            y = start_y
+            for market in markets:
+                if "error" in market:
+                    draw.text((80, y), f"{market['name']}: data unavailable",
+                              fill=(170, 180, 197), font=load_font(font_size))
+                else:
+                    value_color = (55, 163, 27) if market["change"] >= 0 else (255, 51, 43)
+                    sign = "+" if market["change"] >= 0 else ""
+                    draw.text((80, y), market["name"], fill=(245, 247, 250), font=load_font(font_size))
+                    draw.text((450, y), f"{market['price']:,.2f}", fill=(245, 247, 250), font=load_font(font_size))
+                    draw.text((745, y), f"{sign}{market['change']:,.2f}", fill=value_color, font=load_font(font_size))
+                    draw.text((985, y), f"{sign}{market['percent']:.2f}%", fill=value_color, font=load_font(font_size))
+                y += 100
 
-scenes = []
+    scenes = []
 
-image = Image.new("RGB", (width, height), (11, 18, 32))
-draw = ImageDraw.Draw(image)
-draw.text((70, 70), "Mr. Christian", fill=(245, 247, 250), font=load_font(72))
-draw.text((70, 175), "Daily Market Update", fill=(170, 180, 197), font=load_font(48))
-draw.rectangle((70, 245, 390, 253), fill=(39, 104, 189))
-draw.text((70, 285), f"Stock Market {report_type.title()}", fill=(245, 247, 250), font=load_font(54))
-draw.text((70, 365), datetime.now().strftime("%A, %B %d, %Y"), fill=(170, 180, 197), font=load_font(34))
-draw.text((70, 565), f"Session: {day_type.title()}", fill=(245, 247, 250), font=load_font(30))
-draw.text((70, 610), "Narrated private preview", fill=(170, 180, 197), font=load_font(24))
-scenes.append(np.asarray(image))
+    image = Image.new("RGB", (width, height), (11, 18, 32))
+    draw = ImageDraw.Draw(image)
+    draw.text((70, 70), "Mr. Christian", fill=(245, 247, 250), font=load_font(72))
+    draw.text((70, 175), "Daily Market Update", fill=(170, 180, 197), font=load_font(48))
+    draw.rectangle((70, 245, 390, 253), fill=(39, 104, 189))
+    draw.text((70, 285), f"Stock Market {report_type.title()}", fill=(245, 247, 250), font=load_font(54))
+    draw.text((70, 365), datetime.now().strftime("%A, %B %d, %Y"), fill=(170, 180, 197), font=load_font(34))
+    draw.text((70, 565), f"Session: {day_type.title()}", fill=(245, 247, 250), font=load_font(30))
+    draw.text((70, 610), "Narrated private preview", fill=(170, 180, 197), font=load_font(24))
+    scenes.append(np.asarray(image))
 
-image = Image.new("RGB", (width, height), (11, 18, 32))
-draw = ImageDraw.Draw(image)
-draw.text((70, 55), "Major Index Board", fill=(245, 247, 250), font=load_font(58))
-draw.text((80, 155), "INDEX", fill=(170, 180, 197), font=load_font(28))
-draw.text((450, 155), "PRICE", fill=(170, 180, 197), font=load_font(28))
-draw.text((745, 155), "CHANGE", fill=(170, 180, 197), font=load_font(28))
-draw.text((985, 155), "PERCENT", fill=(170, 180, 197), font=load_font(28))
-market_rows(draw)
-scenes.append(np.asarray(image))
+    image = Image.new("RGB", (width, height), (11, 18, 32))
+    draw = ImageDraw.Draw(image)
+    draw.text((70, 55), "Major Index Board", fill=(245, 247, 250), font=load_font(58))
+    draw.text((80, 155), "INDEX", fill=(170, 180, 197), font=load_font(28))
+    draw.text((450, 155), "PRICE", fill=(170, 180, 197), font=load_font(28))
+    draw.text((745, 155), "CHANGE", fill=(170, 180, 197), font=load_font(28))
+    draw.text((985, 155), "PERCENT", fill=(170, 180, 197), font=load_font(28))
+    market_rows(draw)
+    scenes.append(np.asarray(image))
 
-image = Image.new("RGB", (width, height), (11, 18, 32))
-draw = ImageDraw.Draw(image)
-draw.text((70, 55), "Index Leadership", fill=(245, 247, 250), font=load_font(58))
-draw.text((70, 150), f"Broad market tone: {tone}", fill=(170, 180, 197), font=load_font(34))
-if strongest:
-        draw.text((80, 280), "Strongest index", fill=(170, 180, 197), font=load_font(30))
-        draw.text((80, 340), f"{strongest['name']}  {'+' if strongest['percent'] >= 0 else ''}{strongest['percent']:.2f}%",
-                  fill=(245, 247, 250), font=load_font(48))
-if weakest:
-        draw.text((80, 470), "Weakest index", fill=(170, 180, 197), font=load_font(30))
-        draw.text((80, 530), f"{weakest['name']}  {'+' if weakest['percent'] >= 0 else ''}{weakest['percent']:.2f}%",
-                  fill=(245, 247, 250), font=load_font(48))
-scenes.append(np.asarray(image))
+    image = Image.new("RGB", (width, height), (11, 18, 32))
+    draw = ImageDraw.Draw(image)
+    draw.text((70, 55), "Index Leadership", fill=(245, 247, 250), font=load_font(58))
+    draw.text((70, 150), f"Broad market tone: {tone}", fill=(170, 180, 197), font=load_font(34))
+    if strongest:
+            draw.text((80, 280), "Strongest index", fill=(170, 180, 197), font=load_font(30))
+            draw.text((80, 340), f"{strongest['name']}  {'+' if strongest['percent'] >= 0 else ''}{strongest['percent']:.2f}%",
+                      fill=(245, 247, 250), font=load_font(48))
+    if weakest:
+            draw.text((80, 470), "Weakest index", fill=(170, 180, 197), font=load_font(30))
+            draw.text((80, 530), f"{weakest['name']}  {'+' if weakest['percent'] >= 0 else ''}{weakest['percent']:.2f}%",
+                      fill=(245, 247, 250), font=load_font(48))
+    scenes.append(np.asarray(image))
 
-image = Image.new("RGB", (width, height), (11, 18, 32))
-draw = ImageDraw.Draw(image)
-draw.text((70, 55), "Sector Leaders", fill=(245, 247, 250), font=load_font(58))
-y = 190
-for sector in strongest_sectors:
-    sign = "+" if sector["percent"] >= 0 else ""
-    draw.text(
-        (90, y), 
-        f"{sector['name']}: {sign}{sector['percent']:.2f}%",
-        fill=(55, 163, 27) if sector["percent"] >= 0 else (255, 51, 43),
-        font=load_font(42)
-    )
-    y += 120
-scenes.append(np.asarray(image))
+    image = Image.new("RGB", (width, height), (11, 18, 32))
+    draw = ImageDraw.Draw(image)
+    draw.text((70, 55), "Sector Leaders", fill=(245, 247, 250), font=load_font(58))
+    y = 190
+    for sector in strongest_sectors:
+        sign = "+" if sector["percent"] >= 0 else ""
+        draw.text(
+            (90, y), 
+            f"{sector['name']}: {sign}{sector['percent']:.2f}%",
+            fill=(55, 163, 27) if sector["percent"] >= 0 else (255, 51, 43),
+            font=load_font(42)
+        )
+        y += 120
+    scenes.append(np.asarray(image))
 
-image = Image.new("RGB", (width, height), (11, 18, 32))
-draw = ImageDraw.Draw(image)
-draw.text((70, 55), "Sector Laggards", fill=(245, 247, 250), font=load_font(58))
-y = 190
-for sector in weakest_sectors:
-    sign = "+" if sector["percent"] >= 0 else ""
-    draw.text(
-        (90, y), f"{sector['name']}: {sign}{sector['percent']:.2f}%",
-        fill=(55, 163, 27) if sector["percent"] >= 0 else (255, 51, 43),
-        font=load_font(42))
-    y += 120
-scenes.append(np.asarray(image))
+    image = Image.new("RGB", (width, height), (11, 18, 32))
+    draw = ImageDraw.Draw(image)
+    draw.text((70, 55), "Sector Laggards", fill=(245, 247, 250), font=load_font(58))
+    y = 190
+    for sector in weakest_sectors:
+        sign = "+" if sector["percent"] >= 0 else ""
+        draw.text(
+            (90, y), f"{sector['name']}: {sign}{sector['percent']:.2f}%",
+            fill=(55, 163, 27) if sector["percent"] >= 0 else (255, 51, 43),
+            font=load_font(42))
+        y += 120
+    scenes.append(np.asarray(image))
 
-# Market headlines
-if news_stories:
-    for page_index in range(0, len(news_stories), 3):
-        page_stories = news_stories[page_index:page_index + 3]
-        image = Image.new("RGB", (width, height), (11, 18, 32))
-        draw = ImageDraw.Draw(image)
-        draw.text((70, 55), "Top Market Stories", fill=(245, 247, 250), font=load_font(58))
-        y = 150
+    # Market headlines
+    if news_stories:
+        for page_index in range(0, len(news_stories), 3):
+            page_stories = news_stories[page_index:page_index + 3]
+            image = Image.new("RGB", (width, height), (11, 18, 32))
+            draw = ImageDraw.Draw(image)
+            draw.text((70, 55), "Top Market Stories", fill=(245, 247, 250), font=load_font(58))
+            y = 150
 
-        for story_index, story in enumerate(page_stories, start=page_index + 1):
-            draw.text(
-                (80, y),
-                f"{story_index}. {story['publisher']}",
-                fill=(170, 180, 197),
-                font=load_font(26),
-                )
-            y += 45
-
-            wrapped = textwrap.wrap(story["title"], width=54)[:3]
-            for line in wrapped:
-                    draw.text(
-                        (100, y),
-                        line,
-                        fill=(245, 247, 250),
-                        font=load_font(30),
+            for story_index, story in enumerate(page_stories, start=page_index + 1):
+                draw.text(
+                    (80, y),
+                    f"{story_index}. {story['publisher']}",
+                    fill=(170, 180, 197),
+                    font=load_font(26),
                     )
-                    y += 42
-            y += 42
+                y += 45
 
-            draw.text(
-                (70, 655),
-                "Headlines only â¢ Verify full reporting before drawing conclusions",
-                fill=(170, 180, 197),
-                font=load_font(21),
-            )
+                wrapped = textwrap.wrap(story["title"], width=54)[:3]
+                for line in wrapped:
+                        draw.text(
+                            (100, y),
+                            line,
+                            fill=(245, 247, 250),
+                            font=load_font(30),
+                        )
+                        y += 42
+                y += 42
+
+                draw.text(
+                    (70, 655),
+                    "Headlines only â¢ Verify full reporting before drawing conclusions",
+                    fill=(170, 180, 197),
+                    font=load_font(21),
+                )
+                scenes.append(np.asarray(image))
+    else:
+            image = Image.new("RGB", (width, height), (11, 18, 32))
+            draw = ImageDraw.Draw(image)
+            draw.text((70, 55), "Top Market Stories", fill=(245, 247, 250), font=load_font(58))
+            draw.text((90, 260), "Headlines temporarily unavailable",
+                      fill=(245, 247, 250), font=load_font(40))
+            draw.text((90, 330), "Continuing with verified market data",
+                      fill=(170, 180, 197), font=load_font(30))
             scenes.append(np.asarray(image))
-else:
-        image = Image.new("RGB", (width, height), (11, 18, 32))
-        draw = ImageDraw.Draw(image)
-        draw.text((70, 55), "Top Market Stories", fill=(245, 247, 250), font=load_font(58))
-        draw.text((90, 260), "Headlines temporarily unavailable",
-                  fill=(245, 247, 250), font=load_font(40))
-        draw.text((90, 330), "Continuing with verified market data",
-                  fill=(170, 180, 197), font=load_font(30))
+
+    # Large-cap stock movers
+    image = Image.new("RGB", (width, height), (11, 18, 32))
+    draw = ImageDraw.Draw(image)
+    draw.text((70, 55), "Large-Cap Leaders", fill=(245, 247, 250), font=load_font(58))
+    draw.text((70, 125), "Selected liquid watchlist", fill=(170, 180, 197), font=load_font(25))
+    y = 205
+
+    if top_gainers:
+        for mover in top_gainers:
+                sign = "+" if mover["percent"] >= 0 else ""
+                draw.text(
+                    (90, y),
+                    f"{mover['symbol']}  {mover['name']}",
+                    fill=(245, 247, 250),
+                    font=load_font(34),
+                )
+                draw.text(
+                    (885, y),
+                    f"{sign}{mover['percent']:.2f}%",
+                    fill=(55, 163, 27) if mover["percent"] >= 0 else (255, 51, 43),
+                    font=load_font(38),
+                )
+                y += 120
+    else:
+            draw.text((90, 285), "Mover data temporarily unavailable",
+                      fill=(170, 180, 197), font=load_font(34))
+    scenes.append(np.asarray(image))
+
+    image = Image.new("RGB", (width, height), (11, 18, 32))
+    draw = ImageDraw.Draw(image)
+    draw.text((70, 55), "Large-Cap Laggards", fill=(245, 247, 250), font=load_font(58))
+    draw.text((70, 125), "Selected liquid watchlist", fill=(170, 180, 197), font=load_font(25))
+    y = 205
+    if top_laggards:
+        for mover in top_laggards:
+                sign = "+" if mover["percent"] >= 0 else ""
+                draw.text(
+                    (90, y),
+                    f"{mover['symbol']}  {mover['name']}",
+                    fill=(245, 247, 250),
+                    font=load_font(34),
+                )
+                draw.text(
+                    (885, y),
+                    f"{sign}{mover['percent']:.2f}%",
+                    fill=(55, 163, 27) if mover["percent"] >= 0 else (255, 51, 43),
+                    font=load_font(38),
+                )
+                y += 120
+        else:
+            draw.text((90, 285), "Mover data temporarily unavailable",
+                      fill=(170, 180, 197), font=load_font(34))
         scenes.append(np.asarray(image))
 
-# Large-cap stock movers
-image = Image.new("RGB", (width, height), (11, 18, 32))
-draw = ImageDraw.Draw(image)
-draw.text((70, 55), "Large-Cap Leaders", fill=(245, 247, 250), font=load_font(58))
-draw.text((70, 125), "Selected liquid watchlist", fill=(170, 180, 197), font=load_font(25))
-y = 205
+        image = Image.new("RGB", (width, height), (11, 18, 32))
+        draw = ImageDraw.Draw(image)
+        draw.text((70, 55), "What To Watch", fill=(245, 247, 250), font=load_font(58))
+        items = [
+            "â¢ Does the opening direction hold?",
+            "â¢ Do leading sectors keep their strength?",
+            "â¢ Does market breadth improve or weaken?",
+            "â¢ Do new headlines change momentum?",
+        ]
+        y = 180
+        for item in items:
+            draw.text((90, y), item, fill=(245, 247, 250), font=load_font(34))
+            y += 105
+        scenes.append(np.asarray(image))
 
-if top_gainers:
-    for mover in top_gainers:
-            sign = "+" if mover["percent"] >= 0 else ""
-            draw.text(
-                (90, y),
-                f"{mover['symbol']}  {mover['name']}",
-                fill=(245, 247, 250),
-                font=load_font(34),
+        image = Image.new("RGB", (width, height), (11, 18, 32))
+        draw = ImageDraw.Draw(image)
+        checklist_title = "Closing Takeaways" if report_type.lower() == "close" else "Session Checklist"
+        draw.text((70, 55), checklist_title, fill=(245, 247, 250), font=load_font(58))
+        draw.text((70, 120), f"Session type: {day_type.title()}", fill=(170, 180, 197), font=load_font(27))
+        checklist_items = [
+            "Major indexes confirming?",
+            "Sector leadership holding?",
+            "Market breadth improving?",
+            "Large-cap momentum continuing?",
+            "New headlines changing the tape?",
+        ]
+        y = 190
+            for item in checklist_items:
+            draw.text((95, y), f"-  {item}", fill=(245, 247, 250), font=load_font(34))
+            y += 92
+        scenes.append(np.asarray(image))
+
+        image = Image.new("RGB", (width, height), (11, 18, 32))
+        draw = ImageDraw.Draw(image)
+        draw.text((70, 55), "Market Snapshot Recap", fill=(245, 247, 250), font=load_font(58))
+        y = 175
+        for market in valid_markets:
+            sign = "+" if market["percent"] >= 0 else ""
+            color = (55, 163, 27) if market["percent"] >= 0 else (255, 51, 43)
+            draw.text((90, y), f"{market['name']}: {sign}{market['percent']:.2f}%", fill=color, font=load_font(40))
+            y += 92
+        if strongest_sectors:
+            draw.text((90, 500), f"Top sector: {strongest_sectors[0]['name']}",
+                      fill=(245, 247, 250), font=load_font(34))
+        draw.text((70, 645), "Informational purposes only â¢ Not financial advice",
+                  fill=(170, 180, 197), font=load_font(24))
+        scenes.append(np.asarray(image))
+
+        # Closing card
+        image = Image.new("RGB", (width, height), (11, 18, 32))
+        draw = ImageDraw.Draw(image)
+        draw.text((70, 115), "Mr. Christian", fill=(245, 247, 250), font=load_font(72))
+        draw.text((70, 225), "Daily Market Update", fill=(170, 180, 197), font=load_font(46))
+        draw.rectangle((70, 300, 430, 308), fill=(39, 104, 189))
+        draw.text((70, 360), "Direction |  Breadth |  Rotation |  Momentum", fill=(245, 247, 250), font=load_font(34))
+        draw.text((70, 455), "Thanks for watching.", fill=(245, 247, 250), font=load_font(38))
+        draw.text((70, 520), "Informational purposes only â¢ Not financial advice", fill=(170, 180, 197), font=load_font(24))
+        scenes.append(np.asarray(image))
+
+        # Broadcast polish: add consistent original branding to every scene.
+        polished_scenes = []
+        for scene_index, scene in enumerate(scenes, start=1):
+            frame = Image.fromarray(scene).convert("RGB")
+            frame_draw = ImageDraw.Draw(frame)
+
+            # Top accent rail
+            frame_draw.rectangle((0, 0, width, 10), fill=(39, 104, 189))
+
+            # Small upper-right show label
+            show_label = "MR. CHRISTIAN  â¢  DAILY MARKET UPDATE"
+            frame_draw.text(
+                (735, 24),
+                show_label,
+                fill=(170, 180, 197),
+                font=load_font(20),
             )
-            draw.text(
-                (885, y),
-                f"{sign}{mover['percent']:.2f}%",
-                fill=(55, 163, 27) if mover["percent"] >= 0 else (255, 51, 43),
-                font=load_font(38),
+
+            # Lower information rail
+            frame_draw.rectangle((0, height - 46, width, height), fill=(7, 12, 22))
+            frame_draw.text(
+                (28, height - 35),
+                f"{report_type.upper()}  â¢  {datetime.now().strftime('%b %d, %Y')}  â¢  PRIVATE PREVIEW",
+                fill=(170, 180, 197),
+                font=load_font(19),
             )
-            y += 120
-else:
-        draw.text((90, 285), "Mover data temporarily unavailable",
-                  fill=(170, 180, 197), font=load_font(34))
-scenes.append(np.asarray(image))
 
-image = Image.new("RGB", (width, height), (11, 18, 32))
-draw = ImageDraw.Draw(image)
-draw.text((70, 55), "Large-Cap Laggards", fill=(245, 247, 250), font=load_font(58))
-draw.text((70, 125), "Selected liquid watchlist", fill=(170, 180, 197), font=load_font(25))
-y = 205
-if top_laggards:
-    for mover in top_laggards:
-            sign = "+" if mover["percent"] >= 0 else ""
-            draw.text(
-                (90, y),
-                f"{mover['symbol']}  {mover['name']}",
-                fill=(245, 247, 250),
-                font=load_font(34),
+            # Scene counter gives the show a cleaner broadcast rhythm.
+            frame_draw.text(
+                (1110, height - 35),
+                f"{scene_index:02d}/{len(scenes):02d}",
+                fill=(170, 180, 197),
+                font=load_font(19),
             )
-            draw.text(
-                (885, y),
-                f"{sign}{mover['percent']:.2f}%",
-                fill=(55, 163, 27) if mover["percent"] >= 0 else (255, 51, 43),
-                font=load_font(38),
-            )
-            y += 120
-    else:
-        draw.text((90, 285), "Mover data temporarily unavailable",
-                  fill=(170, 180, 197), font=load_font(34))
-    scenes.append(np.asarray(image))
 
-    image = Image.new("RGB", (width, height), (11, 18, 32))
-    draw = ImageDraw.Draw(image)
-    draw.text((70, 55), "What To Watch", fill=(245, 247, 250), font=load_font(58))
-    items = [
-        "â¢ Does the opening direction hold?",
-        "â¢ Do leading sectors keep their strength?",
-        "â¢ Does market breadth improve or weaken?",
-        "â¢ Do new headlines change momentum?",
-    ]
-    y = 180
-    for item in items:
-        draw.text((90, y), item, fill=(245, 247, 250), font=load_font(34))
-        y += 105
-    scenes.append(np.asarray(image))
+            polished_scenes.append(np.asarray(frame))
 
-    image = Image.new("RGB", (width, height), (11, 18, 32))
-    draw = ImageDraw.Draw(image)
-    checklist_title = "Closing Takeaways" if report_type.lower() == "close" else "Session Checklist"
-    draw.text((70, 55), checklist_title, fill=(245, 247, 250), font=load_font(58))
-    draw.text((70, 120), f"Session type: {day_type.title()}", fill=(170, 180, 197), font=load_font(27))
-    checklist_items = [
-        "Major indexes confirming?",
-        "Sector leadership holding?",
-        "Market breadth improving?",
-        "Large-cap momentum continuing?",
-        "New headlines changing the tape?",
-    ]
-    y = 190
-    for item in checklist_items:
-        draw.text((95, y), f"-  {item}", fill=(245, 247, 250), font=load_font(34))
-        y += 92
-    scenes.append(np.asarray(image))
+        scenes = polished_scenes
 
-    image = Image.new("RGB", (width, height), (11, 18, 32))
-    draw = ImageDraw.Draw(image)
-    draw.text((70, 55), "Market Snapshot Recap", fill=(245, 247, 250), font=load_font(58))
-    y = 175
-    for market in valid_markets:
-        sign = "+" if market["percent"] >= 0 else ""
-        color = (55, 163, 27) if market["percent"] >= 0 else (255, 51, 43)
-        draw.text((90, y), f"{market['name']}: {sign}{market['percent']:.2f}%", fill=color, font=load_font(40))
-        y += 92
-    if strongest_sectors:
-        draw.text((90, 500), f"Top sector: {strongest_sectors[0]['name']}",
-                  fill=(245, 247, 250), font=load_font(34))
-    draw.text((70, 645), "Informational purposes only â¢ Not financial advice",
-              fill=(170, 180, 197), font=load_font(24))
-    scenes.append(np.asarray(image))
+        silent_path = (
+            Path(tempfile.gettempdir())
+            / f"market-{report_type.lower()}-{datetime.now():%Y%m%d-%H%M%S}-silent.mp4"
+        )
+        audio_path = silent_path.with_suffix(".mp3")
+        narrated_path = silent_path.with_name(silent_path.stem.replace("-silent", "-narrated") + ".mp4")
 
-    # Closing card
-    image = Image.new("RGB", (width, height), (11, 18, 32))
-    draw = ImageDraw.Draw(image)
-    draw.text((70, 115), "Mr. Christian", fill=(245, 247, 250), font=load_font(72))
-    draw.text((70, 225), "Daily Market Update", fill=(170, 180, 197), font=load_font(46))
-    draw.rectangle((70, 300, 430, 308), fill=(39, 104, 189))
-    draw.text((70, 360), "Direction |  Breadth |  Rotation |  Momentum", fill=(245, 247, 250), font=load_font(34))
-    draw.text((70, 455), "Thanks for watching.", fill=(245, 247, 250), font=load_font(38))
-    draw.text((70, 520), "Informational purposes only â¢ Not financial advice", fill=(170, 180, 197), font=load_font(24))
-    scenes.append(np.asarray(image))
-
-    # Broadcast polish: add consistent original branding to every scene.
-    polished_scenes = []
-    for scene_index, scene in enumerate(scenes, start=1):
-        frame = Image.fromarray(scene).convert("RGB")
-        frame_draw = ImageDraw.Draw(frame)
-
-        # Top accent rail
-        frame_draw.rectangle((0, 0, width, 10), fill=(39, 104, 189))
-
-        # Small upper-right show label
-        show_label = "MR. CHRISTIAN  â¢  DAILY MARKET UPDATE"
-        frame_draw.text(
-            (735, 24),
-            show_label,
-            fill=(170, 180, 197),
-            font=load_font(20),
+        writer = imageio.get_writer(
+            silent_path,
+            fps=fps,
+            codec="libx264",
+            quality=6,
+            macro_block_size=None,
         )
 
-        # Lower information rail
-        frame_draw.rectangle((0, height - 46, width, height), fill=(7, 12, 22))
-        frame_draw.text(
-            (28, height - 35),
-            f"{report_type.upper()}  â¢  {datetime.now().strftime('%b %d, %Y')}  â¢  PRIVATE PREVIEW",
-            fill=(170, 180, 197),
-            font=load_font(19),
-        )
+        try:
+            frames_per_scene = scene_seconds * fps
+             for scene in scenes:
+                for _ in range(frames_per_scene):
+                    writer.append_data(scene)
+        finally:
+            writer.close()
 
-        # Scene counter gives the show a cleaner broadcast rhythm.
-        frame_draw.text(
-            (1110, height - 35),
-            f"{scene_index:02d}/{len(scenes):02d}",
-            fill=(170, 180, 197),
-            font=load_font(19),
-        )
+        try:
+            voice = os.environ.get("TTS_VOICE", "en-US-GuyNeural")
+            edge_tts.Communicate(narration, voice=voice, rate="+2%").save_sync(str(audio_path))
 
-        polished_scenes.append(np.asarray(frame))
-
-    scenes = polished_scenes
-
-    silent_path = (
-        Path(tempfile.gettempdir())
-        / f"market-{report_type.lower()}-{datetime.now():%Y%m%d-%H%M%S}-silent.mp4"
-    )
-    audio_path = silent_path.with_suffix(".mp3")
-    narrated_path = silent_path.with_name(silent_path.stem.replace("-silent", "-narrated") + ".mp4")
-
-    writer = imageio.get_writer(
-        silent_path,
-        fps=fps,
-        codec="libx264",
-        quality=6,
-        macro_block_size=None,
-    )
-
-    try:
-        frames_per_scene = scene_seconds * fps
-        for scene in scenes:
-            for _ in range(frames_per_scene):
-                writer.append_data(scene)
-    finally:
-        writer.close()
-
-    try:
-        voice = os.environ.get("TTS_VOICE", "en-US-GuyNeural")
-        edge_tts.Communicate(narration, voice=voice, rate="+2%").save_sync(str(audio_path))
-
-        ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
-        subprocess.run(
-            [
-                ffmpeg, "-y",
-                "-i", str(silent_path),
-                "-i", str(audio_path),
-                "-c:v", "copy",
-                "-c:a", "aac",
-                "-b:a", "192k",
-                "-shortest",
-                str(narrated_path),
-            ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        return narrated_path
-    except Exception as exc:
-        print(f"Narration unavailable; using silent video: {exc}")
-        return silent_path
+            ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+            subprocess.run(
+                [
+                    ffmpeg, "-y",
+                    "-i", str(silent_path),
+                    "-i", str(audio_path),
+                    "-c:v", "copy",
+                    "-c:a", "aac",
+                    "-b:a", "192k",
+                    "-shortest",
+                    str(narrated_path),
+                ],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            return narrated_path
+        except Exception as exc:
+            print(f"Narration unavailable; using silent video: {exc}")
+            return silent_path
 
 
 def upload_video(video_path, report_type, markets):
