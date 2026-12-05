@@ -628,7 +628,7 @@ narration = (
         f"This report is for informational purposes only and is not financial advice. "
         f"Always do your own research and make decisions based on your own objectives and risk tolerance. "
         f"This is Mr. Christian with your Daily Market Update."
-    )
+        )
 
     def market_rows(draw, start_y=230, font_size=34):
             y = start_y
