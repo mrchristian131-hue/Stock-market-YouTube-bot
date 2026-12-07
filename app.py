@@ -909,11 +909,11 @@ def make_market_video(report_type, markets):
             
     y += 92
     if strongest_sectors:
-    draw.text(
-        (90, 500), 
-        f"Top sector: {strongest_sectors[0]['name']}",
-        fill=(245, 247, 250), 
-        font=load_font(34),
+        draw.text(
+            (90, 500), 
+            f"Top sector: {strongest_sectors[0]['name']}",
+            fill=(245, 247, 250), 
+            font=load_font(34),
     )
     draw.text(
         (70, 645),
