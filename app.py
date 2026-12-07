@@ -556,39 +556,39 @@ def make_market_video(report_type, markets):
             "For the rest of the session, watch whether the major indexes confirm one another, whether sector leadership holds, "
             "and whether new headlines change the tone before the closing bell. "
         )
-weather = get_nyc_weather()
-weather_condition = weather.get("condition", "unavailable")
+    weather = get_nyc_weather()
+    weather_condition = weather.get("condition", "unavailable")
 
-if weather_condition == "clear":
-    weather_intro = "New York City is looking bright today, so let's start on an upbeat note."
-elif weather_condition == "rainy":
-    weather_intro = "It's a rainy day in New York City, so we'll keep things calm and focused on the markets."
-elif weather_condition == "thunderstorms":
-    weather_intro = "Stormy weather is moving through New York City, so we'll take a measured approach to today's market update."
-elif weather_condition == "snowy":
-    weather_intro = "It's a snowy day in New York City. Let's settle in for today's market update."
-elif weather_condition == "foggy":
-    weather_intro = "Foggy conditions in New York City give us a reminder to look carefully at the signals in today's markets."
-elif weather_condition == "cloudy":
-    weather_intro = "It's cloudy in New York City, but we'll keep our focus clear on the latest market developments."
-else:
-    weather_intro = "Let's take a look at today's market action and the latest developments."
-narration = (
-        f"Welcome to the Mr. Christian Daily Market Update for "
-        f"{weather_intro} "
-        f"{datetime.now().strftime('%A, %B %d, %Y')}. "
-        f"This is the stock market {report_type.lower()} report. "
-        f"Today's market is currently classified as a {day_type} session based on price movement, sector rotation, "
-        f"large-cap movers, and headline flow. "
+    if weather_condition == "clear":
+        weather_intro = "New York City is looking bright today, so let's start on an upbeat note."
+    elif weather_condition == "rainy":
+        weather_intro = "It's a rainy day in New York City, so we'll keep things calm and focused on the markets."
+    elif weather_condition == "thunderstorms":
+        weather_intro = "Stormy weather is moving through New York City, so we'll take a measured approach to today's market update."
+    elif weather_condition == "snowy":
+        weather_intro = "It's a snowy day in New York City. Let's settle in for today's market update."
+    elif weather_condition == "foggy":
+        weather_intro = "Foggy conditions in New York City give us a reminder to look carefully at the signals in today's markets."
+    elif weather_condition == "cloudy":
+        weather_intro = "It's cloudy in New York City, but we'll keep our focus clear on the latest market developments."
+     else:
+        weather_intro = "Let's take a look at today's market action and the latest developments."
+    narration = (
+            f"Welcome to the Mr. Christian Daily Market Update for "
+            f"{weather_intro} "
+            f"{datetime.now().strftime('%A, %B %d, %Y')}. "
+            f"This is the stock market {report_type.lower()} report. "
+            f"Today's market is currently classified as a {day_type} session based on price movement, sector rotation, "
+            f"large-cap movers, and headline flow. "
 
-        f"First, the major United States stock indexes. "
-        f"{index_sentences} {tone_sentence} {leader_sentence} "
-        f"That gives us the headline direction, but the index numbers are only the first layer of the story. "
-        f"The next question is whether the move is broad, concentrated, or beginning to rotate. "
+            f"First, the major United States stock indexes. "
+            f"{index_sentences} {tone_sentence} {leader_sentence} "
+            f"That gives us the headline direction, but the index numbers are only the first layer of the story. "
+            f"The next question is whether the move is broad, concentrated, or beginning to rotate. "
 
-        f"Now let's look beneath the surface at sector performance. "
-        f"{sector_leader_sentence} {sector_laggard_sentence} "
-        f"Sector rotation helps tell us whether the market's strength or weakness is being shared across several groups "
+            f"Now let's look beneath the surface at sector performance. "
+            f"{sector_leader_sentence} {sector_laggard_sentence} "
+            f"Sector rotation helps tell us whether the market's strength or weakness is being shared across several groups "
         f"or carried by only a narrow part of the market. "
 
         f"{dynamic_middle} "
@@ -805,139 +805,139 @@ narration = (
                     font=load_font(38),
                 )
                 y += 120
-        else:
-            draw.text(
-            (90, 285),
-            "Mover data temporarily unavailable",
-            fill=(170, 180, 197), 
-            font=load_font(34),
-        )
+    else:
+        draw.text(
+        (90, 285),
+        "Mover data temporarily unavailable",
+        fill=(170, 180, 197), 
+        font=load_font(34),
+    )
         
-        scenes.append(np.asarray(image))
+    scenes.append(np.asarray(image))
 
-        image = Image.new("RGB", (width, height), (11, 18, 32))
-        draw = ImageDraw.Draw(image)
+    image = Image.new("RGB", (width, height), (11, 18, 32))
+    draw = ImageDraw.Draw(image)
+    draw.text(
+        (70, 55),
+        "What To Watch", 
+        fill=(245, 247, 250), 
+        font=load_font(58),
+    )
+    items = [
+        "• Does the opening direction hold?",
+        "• Do leading sectors keep their strength?",
+        "• Does market breadth improve or weaken?",
+        "• Do new headlines change momentum?",
+    ]
+    y = 180
+    for item in items:
         draw.text(
-            (70, 55),
-            "What To Watch", 
-            fill=(245, 247, 250), 
-            font=load_font(58),
-        )
-        items = [
-            "• Does the opening direction hold?",
-            "• Do leading sectors keep their strength?",
-            "• Does market breadth improve or weaken?",
-            "• Do new headlines change momentum?",
-        ]
-        y = 180
-        for item in items:
-            draw.text(
-                (90, y), 
-                item, 
-                fill=(245, 247, 250), 
-                font=load_font(34),
-            )
-            y += 105
-        scenes.append(np.asarray(image))
+        (90, y), 
+        item, 
+        fill=(245, 247, 250), 
+        font=load_font(34),
+    )
+    y += 105
+    scenes.append(np.asarray(image))
 
-        image = Image.new("RGB", (width, height), (11, 18, 32))
-        draw = ImageDraw.Draw(image)
+    image = Image.new("RGB", (width, height), (11, 18, 32))
+    draw = ImageDraw.Draw(image)
         
-        checklist_title = (
-            "Closing Takeaways" 
-            if report_type.lower() == "close" 
-            else "Session Checklist"
-        )
+    checklist_title = (
+        "Closing Takeaways" 
+        if report_type.lower() == "close" 
+        else "Session Checklist"
+    )
+    draw.text(
+        (70, 55), 
+        checklist_title, 
+        fill=(245, 247, 250), 
+        font=load_font(58),
+    )
+    draw.text(
+        (70, 120), 
+        f"Session type: {day_type.title()}", 
+        fill=(170, 180, 197), 
+        font=load_font(27), 
+    )
+    checklist_items = [
+        "Major indexes confirming?",
+        "Sector leadership holding?",
+        "Market breadth improving?",
+        "Large-cap momentum continuing?",
+        "New headlines changing the tape?",
+    ]
+        
+    y = 190
+    for item in checklist_items:
         draw.text(
-            (70, 55), 
-            checklist_title, 
-            fill=(245, 247, 250), 
-            font=load_font(58),
-        )
-        draw.text(
-            (70, 120), 
-            f"Session type: {day_type.title()}", 
-            fill=(170, 180, 197), 
-            font=load_font(27), 
-        )
-        checklist_items = [
-            "Major indexes confirming?",
-            "Sector leadership holding?",
-            "Market breadth improving?",
-            "Large-cap momentum continuing?",
-            "New headlines changing the tape?",
-        ]
+        (95, y), 
+        f"-  {item}", 
+        fill=(245, 247, 250), 
+        font=load_font(34),
+    )
+    y += 92
         
-        y = 190
-        for item in checklist_items:
-            draw.text(
-                 (95, y), 
-                 f"-  {item}", 
-                 fill=(245, 247, 250), 
-                 font=load_font(34),
-            )
-            y += 92
-        
-        scenes.append(np.asarray(image))
+    scenes.append(np.asarray(image))
 
-        image = Image.new("RGB", (width, height), (11, 18, 32))
-        draw = ImageDraw.Draw(image)
+    image = Image.new("RGB", (width, height), (11, 18, 32))
+    draw = ImageDraw.Draw(image)
         
-        draw.text(
-            (70, 55), 
-            "Market Snapshot Recap", 
-            fill=(245, 247, 250), 
-            font=load_font(58),
-        )
+    draw.text(
+        (70, 55), 
+        "Market Snapshot Recap", 
+        fill=(245, 247, 250), 
+        font=load_font(58),
+    )
         
-        y = 175
-        for market in valid_markets:
-            sign = "+" if market["percent"] >= 0 else ""
+    y = 175
+    for market in valid_markets:
+        sign = "+" if market["percent"] >= 0 else ""
             
-            color = (
-                (55, 163, 27) 
-                if market["percent"] >= 0 
-                else (255, 51, 43)
-            )
+        color = (
+        (55, 163, 27) 
+        if market["percent"] >= 0 
+        else (255, 51, 43)
+    )
             
-            draw.text(
-                (90, y), 
-                f"{market['name']}: {sign}{market['percent']:.2f}%", 
-                fill=color, 
-                font=load_font(40),
-            )
+    draw.text(
+        (90, y), 
+        f"{market['name']}: {sign}{market['percent']:.2f}%", 
+        fill=color, 
+        font=load_font(40),
+    )
             
-            y += 92
-        if strongest_sectors:
-            draw.text(
-            (90, 500), 
-            f"Top sector: {strongest_sectors[0]['name']}",
-            fill=(245, 247, 250), 
-            font=load_font(34),
-            )
-        draw.text(
-            (70, 645),
-            "Informational purposes only • Not financial advice",
-            fill=(170, 180, 197), 
-            font=load_font(24),
-        )
-        scenes.append(np.asarray(image))
+    y += 92
+    if strongest_sectors:
+    draw.text(
+        (90, 500), 
+        f"Top sector: {strongest_sectors[0]['name']}",
+        fill=(245, 247, 250), 
+        font=load_font(34),
+    )
+    draw.text(
+        (70, 645),
+        "Informational purposes only • Not financial advice",
+        fill=(170, 180, 197), 
+        font=load_font(24),
+    )
+    scenes.append(np.asarray(image))
 
-        # Closing card
-        image = Image.new("RGB", (width, height), (11, 18, 32))
-        draw = ImageDraw.Draw(image)
+    # Closing card
+    image = Image.new("RGB", (width, height), (11, 18, 32))
+    draw = ImageDraw.Draw(image)
         
-        draw.text(
-            (70, 115),
-            "Mr. Christian", 
-            fill=(245, 247, 250), 
-            font=load_font(72),
-        )
-        draw.text(
-            (70, 225),
-            "Daily Market Update", 
-            fill=(170, 180, 197), 
-            font=load_font(46),
+    draw.text(
+        (70, 115),
+        "Mr. Christian", 
+        fill=(245, 247, 250), 
+        font=load_font(72),
+    )
+    draw.text(
+        (70, 225),
+        "Daily Market Update", 
+        fill=(170, 180, 197), 
+        font=load_font(46),
         )
         draw.rectangle((70, 300, 430, 308), fill=(39, 104, 189))
         
