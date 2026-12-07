@@ -806,30 +806,60 @@ narration = (
                 )
                 y += 120
         else:
-            draw.text((90, 285), "Mover data temporarily unavailable",
-                      fill=(170, 180, 197), font=load_font(34))
+            draw.text(
+            (90, 285),
+            "Mover data temporarily unavailable",
+            fill=(170, 180, 197), 
+            font=load_font(34),
+        )
+        
         scenes.append(np.asarray(image))
 
         image = Image.new("RGB", (width, height), (11, 18, 32))
         draw = ImageDraw.Draw(image)
-        draw.text((70, 55), "What To Watch", fill=(245, 247, 250), font=load_font(58))
+        draw.text(
+            (70, 55),
+            "What To Watch", 
+            fill=(245, 247, 250), 
+            font=load_font(58),
+        )
         items = [
-            "â¢ Does the opening direction hold?",
-            "â¢ Do leading sectors keep their strength?",
-            "â¢ Does market breadth improve or weaken?",
-            "â¢ Do new headlines change momentum?",
+            "• Does the opening direction hold?",
+            "• Do leading sectors keep their strength?",
+            "• Does market breadth improve or weaken?",
+            "• Do new headlines change momentum?",
         ]
         y = 180
         for item in items:
-            draw.text((90, y), item, fill=(245, 247, 250), font=load_font(34))
+            draw.text(
+                (90, y), 
+                item, 
+                fill=(245, 247, 250), 
+                font=load_font(34),
+            )
             y += 105
         scenes.append(np.asarray(image))
 
         image = Image.new("RGB", (width, height), (11, 18, 32))
         draw = ImageDraw.Draw(image)
-        checklist_title = "Closing Takeaways" if report_type.lower() == "close" else "Session Checklist"
-        draw.text((70, 55), checklist_title, fill=(245, 247, 250), font=load_font(58))
-        draw.text((70, 120), f"Session type: {day_type.title()}", fill=(170, 180, 197), font=load_font(27))
+        
+        checklist_title = (
+            "Closing Takeaways" 
+            if report_type.lower() == "close" 
+            else "Session Checklist"
+        )
+        draw.text(
+            (70, 55), 
+            checklist_title, 
+            fill=(245, 247, 250), 
+            font=load_font(58),
+        )
+        draw.text(
+            (70, 120), 
+            f"Session type: {day_type.title()}", 
+            fill=(170, 180, 197), 
+            font=load_font(27), 
+        )
         checklist_items = [
             "Major indexes confirming?",
             "Sector leadership holding?",
@@ -837,37 +867,98 @@ narration = (
             "Large-cap momentum continuing?",
             "New headlines changing the tape?",
         ]
+        
         y = 190
-            for item in checklist_items:
-            draw.text((95, y), f"-  {item}", fill=(245, 247, 250), font=load_font(34))
+        for item in checklist_items:
+            draw.text(
+                 (95, y), 
+                 f"-  {item}", 
+                 fill=(245, 247, 250), 
+                 font=load_font(34),
+            )
             y += 92
+        
         scenes.append(np.asarray(image))
 
         image = Image.new("RGB", (width, height), (11, 18, 32))
         draw = ImageDraw.Draw(image)
-        draw.text((70, 55), "Market Snapshot Recap", fill=(245, 247, 250), font=load_font(58))
+        
+        draw.text(
+            (70, 55), 
+            "Market Snapshot Recap", 
+            fill=(245, 247, 250), 
+            font=load_font(58),
+        )
+        
         y = 175
         for market in valid_markets:
             sign = "+" if market["percent"] >= 0 else ""
-            color = (55, 163, 27) if market["percent"] >= 0 else (255, 51, 43)
-            draw.text((90, y), f"{market['name']}: {sign}{market['percent']:.2f}%", fill=color, font=load_font(40))
+            
+            color = (
+                (55, 163, 27) 
+                if market["percent"] >= 0 
+                else (255, 51, 43)
+            )
+            
+            draw.text(
+                (90, y), 
+                f"{market['name']}: {sign}{market['percent']:.2f}%", 
+                fill=color, 
+                font=load_font(40),
+            )
+            
             y += 92
         if strongest_sectors:
-            draw.text((90, 500), f"Top sector: {strongest_sectors[0]['name']}",
-                      fill=(245, 247, 250), font=load_font(34))
-        draw.text((70, 645), "Informational purposes only â¢ Not financial advice",
-                  fill=(170, 180, 197), font=load_font(24))
+            draw.text(
+            (90, 500), 
+            f"Top sector: {strongest_sectors[0]['name']}",
+            fill=(245, 247, 250), 
+            font=load_font(34),
+            )
+        draw.text(
+            (70, 645),
+            "Informational purposes only • Not financial advice",
+            fill=(170, 180, 197), 
+            font=load_font(24),
+        )
         scenes.append(np.asarray(image))
 
         # Closing card
         image = Image.new("RGB", (width, height), (11, 18, 32))
         draw = ImageDraw.Draw(image)
-        draw.text((70, 115), "Mr. Christian", fill=(245, 247, 250), font=load_font(72))
-        draw.text((70, 225), "Daily Market Update", fill=(170, 180, 197), font=load_font(46))
+        
+        draw.text(
+            (70, 115),
+            "Mr. Christian", 
+            fill=(245, 247, 250), 
+            font=load_font(72),
+        )
+        draw.text(
+            (70, 225),
+            "Daily Market Update", 
+            fill=(170, 180, 197), 
+            font=load_font(46),
+        )
         draw.rectangle((70, 300, 430, 308), fill=(39, 104, 189))
-        draw.text((70, 360), "Direction |  Breadth |  Rotation |  Momentum", fill=(245, 247, 250), font=load_font(34))
-        draw.text((70, 455), "Thanks for watching.", fill=(245, 247, 250), font=load_font(38))
-        draw.text((70, 520), "Informational purposes only â¢ Not financial advice", fill=(170, 180, 197), font=load_font(24))
+        
+        draw.text(
+            (70, 360), 
+            "Direction |  Breadth |  Rotation |  Momentum", 
+            fill=(245, 247, 250), 
+            font=load_font(34),
+        )
+        draw.text(
+        (70, 455),
+        "Thanks for watching.", 
+        fill=(245, 247, 250), 
+        font=load_font(38),
+        )
+        draw.text(
+            (70, 520), 
+            "Informational purposes only • Not financial advice", 
+            fill=(170, 180, 197), 
+            font=load_font(24),
+        )
         scenes.append(np.asarray(image))
 
         # Broadcast polish: add consistent original branding to every scene.
@@ -914,8 +1005,10 @@ narration = (
             / f"market-{report_type.lower()}-{datetime.now():%Y%m%d-%H%M%S}-silent.mp4"
         )
         audio_path = silent_path.with_suffix(".mp3")
-        narrated_path = silent_path.with_name(silent_path.stem.replace("-silent", "-narrated") + ".mp4")
-
+        narrated_path = silent_path.with_name
+            silent_path.stem.replace("-silent", "-narrated") + ".mp4")
+        )
+        
         writer = imageio.get_writer(
             silent_path,
             fps=fps,
@@ -926,7 +1019,7 @@ narration = (
 
         try:
             frames_per_scene = scene_seconds * fps
-             for scene in scenes:
+            for scene in scenes:
                 for _ in range(frames_per_scene):
                     writer.append_data(scene)
         finally:
