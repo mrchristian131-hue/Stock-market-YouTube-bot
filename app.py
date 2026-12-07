@@ -571,7 +571,7 @@ def make_market_video(report_type, markets):
         weather_intro = "Foggy conditions in New York City give us a reminder to look carefully at the signals in today's markets."
     elif weather_condition == "cloudy":
         weather_intro = "It's cloudy in New York City, but we'll keep our focus clear on the latest market developments."
-     else:
+    else:
         weather_intro = "Let's take a look at today's market action and the latest developments."
     narration = (
             f"Welcome to the Mr. Christian Daily Market Update for "
