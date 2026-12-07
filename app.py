@@ -925,8 +925,7 @@ def make_market_video(report_type, markets):
 
     # Closing card
     image = Image.new("RGB", (width, height), (11, 18, 32))
-    draw =
-    ImageDraw.Draw(image)
+    draw =ImageDraw.Draw(image)
         
     draw.text(
         (70, 115),
@@ -939,30 +938,30 @@ def make_market_video(report_type, markets):
         "Daily Market Update", 
         fill=(170, 180, 197), 
         font=load_font(46),
-        )
+    )
     draw.rectangle((70, 300, 430, 308), fill=(39, 104, 189))
         
-        draw.text(
-            (70, 360), 
-            "Direction |  Breadth |  Rotation |  Momentum", 
-            fill=(245, 247, 250), 
-            font=load_font(34),
-        )
-        draw.text(
+    draw.text(
+        (70, 360), 
+        "Direction |  Breadth |  Rotation |  Momentum", 
+        fill=(245, 247, 250), 
+        font=load_font(34),
+    )
+    draw.text(
         (70, 455),
         "Thanks for watching.", 
         fill=(245, 247, 250), 
         font=load_font(38),
-        )
-        draw.text(
-            (70, 520), 
+    )
+    draw.text(
+        (70, 520), 
         "Informational purposes only • Not financial advice", 
         fill=(170, 180, 197), 
         font=load_font(24),
-        )
+    )
     scenes.append(np.asarray(image))
 
-        # Broadcast polish: add consistent original branding to every scene.
+    # Broadcast polish: add consistent original branding to every scene.
         polished_scenes = []
         for scene_index, scene in enumerate(scenes, start=1):
             frame = Image.fromarray(scene).convert("RGB")
