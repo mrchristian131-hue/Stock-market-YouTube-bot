@@ -1005,7 +1005,7 @@ def make_market_video(report_type, markets):
             / f"market-{report_type.lower()}-{datetime.now():%Y%m%d-%H%M%S}-silent.mp4"
         )
         audio_path = silent_path.with_suffix(".mp3")
-        narrated_path = silent_path.with_name
+        narrated_path = silent_path.with_name(
             silent_path.stem.replace("-silent", "-narrated") + ".mp4")
         )
         
