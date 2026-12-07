@@ -1006,7 +1006,7 @@ def make_market_video(report_type, markets):
         )
         audio_path = silent_path.with_suffix(".mp3")
         narrated_path = silent_path.with_name(
-            silent_path.stem.replace("-silent", "-narrated") + ".mp4")
+            silent_path.stem.replace("-silent", "-narrated") + ".mp4"
         )
         
         writer = imageio.get_writer(
