@@ -962,10 +962,10 @@ def make_market_video(report_type, markets):
     scenes.append(np.asarray(image))
 
     # Broadcast polish: add consistent original branding to every scene.
-        polished_scenes = []
-        for scene_index, scene in enumerate(scenes, start=1):
-            frame = Image.fromarray(scene).convert("RGB")
-            frame_draw = ImageDraw.Draw(frame)
+    polished_scenes = []
+    for scene_index, scene in enumerate(scenes, start=1):
+        frame = Image.fromarray(scene).convert("RGB")
+        frame_draw = ImageDraw.Draw(frame)
 
             # Top accent rail
             frame_draw.rectangle((0, 0, width, 10), fill=(39, 104, 189))
