@@ -967,36 +967,36 @@ def make_market_video(report_type, markets):
         frame = Image.fromarray(scene).convert("RGB")
         frame_draw = ImageDraw.Draw(frame)
 
-            # Top accent rail
-            frame_draw.rectangle((0, 0, width, 10), fill=(39, 104, 189))
+        # Top accent rail
+        frame_draw.rectangle((0, 0, width, 10), fill=(39, 104, 189))
 
-            # Small upper-right show label
-            show_label = "MR. CHRISTIAN  â¢  DAILY MARKET UPDATE"
-            frame_draw.text(
-                (735, 24),
-                show_label,
-                fill=(170, 180, 197),
-                font=load_font(20),
-            )
+        # Small upper-right show label
+        show_label = "MR. CHRISTIAN  â¢  DAILY MARKET UPDATE"
+        frame_draw.text(
+            (735, 24),
+            show_label,
+            fill=(170, 180, 197),
+            font=load_font(20),
+        )
 
-            # Lower information rail
-            frame_draw.rectangle((0, height - 46, width, height), fill=(7, 12, 22))
-            frame_draw.text(
-                (28, height - 35),
-                f"{report_type.upper()}  â¢  {datetime.now().strftime('%b %d, %Y')}  â¢  PRIVATE PREVIEW",
-                fill=(170, 180, 197),
-                font=load_font(19),
-            )
+        # Lower information rail
+        frame_draw.rectangle((0, height - 46, width, height), fill=(7, 12, 22))
+        frame_draw.text(
+             (28, height - 35),
+             f"{report_type.upper()}  â¢  {datetime.now().strftime('%b %d, %Y')}  â¢  PRIVATE PREVIEW",
+             fill=(170, 180, 197),
+             font=load_font(19),
+        )
 
-            # Scene counter gives the show a cleaner broadcast rhythm.
-            frame_draw.text(
-                (1110, height - 35),
-                f"{scene_index:02d}/{len(scenes):02d}",
-                fill=(170, 180, 197),
-                font=load_font(19),
-            )
+        # Scene counter gives the show a cleaner broadcast rhythm.
+        frame_draw.text(
+            (1110, height - 35),
+            f"{scene_index:02d}/{len(scenes):02d}",
+            fill=(170, 180, 197),
+            font=load_font(19),
+        )
 
-            polished_scenes.append(np.asarray(frame))
+        polished_scenes.append(np.asarray(frame))
 
         scenes = polished_scenes
 
