@@ -336,7 +336,7 @@ def load_font(size):
 
 def make_market_video(report_type, markets):
     width, height, fps = 1280, 720, 6
-    scene_seconds = 42
+    scene_seconds = 30
     sectors = get_sector_data()
     news_stories = get_market_news(limit=5)
     top_gainers, top_laggards = get_stock_movers()
