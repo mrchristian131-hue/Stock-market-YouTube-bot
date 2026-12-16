@@ -336,7 +336,6 @@ def load_font(size):
 
 def make_market_video(report_type, markets):
     width, height, fps = 1280, 720, 6
-    scene_seconds = 30
     sectors = get_sector_data()
     news_stories = get_market_news(limit=5)
     top_gainers, top_laggards = get_stock_movers()
@@ -402,30 +401,24 @@ def make_market_video(report_type, markets):
             + "."
         )
 
-    # Decide how much attention today's market deserves.
+    # Activity scoring
     index_move = max((abs(m["percent"]) for m in valid_markets), default=0)
     sector_move = max((abs(s["percent"]) for s in valid_sectors), default=0)
-    mover_move = max(
-        [abs(m["percent"]) for m in (top_gainers + top_laggards)],
-        default=0,
-    )
+    mover_move = max([abs(m["percent"]) for m in (top_gainers + top_laggards)], default=0)
 
     activity_score = 0
     if index_move >= 1.0:
         activity_score += 2
     elif index_move >= 0.5:
         activity_score += 1
-
     if sector_move >= 1.5:
         activity_score += 2
     elif sector_move >= 0.75:
         activity_score += 1
-
     if mover_move >= 4.0:
         activity_score += 2
     elif mover_move >= 2.0:
         activity_score += 1
-
     if len(news_stories) >= 5:
         activity_score += 2
     elif len(news_stories) >= 3:
@@ -438,50 +431,7 @@ def make_market_video(report_type, markets):
     else:
         day_type = "quiet"
 
-    if news_stories:
-        news_narration = (
-            "Now let's turn to the top market stories on the radar. "
-            + " ".join(
-                f"Story {i + 1}: {story['title']}. Source: {story['publisher']}."
-                for i, story in enumerate(news_stories)
-            )
-            + " These headlines are a watchlist, not a claim that any single headline caused today's market move. "
-            "The key is how investors respond as the underlying reporting is digested and prices adjust. "
-        )
-    else:
-        news_narration = (
-            "Current market headlines are temporarily unavailable, so this report will stay focused "
-            "on verified index, sector, and stock-price data. "
-        )
-
-    if top_gainers:
-        mover_narration = (
-            "Now for the large-cap mover check. "
-            "Among our selected liquid watchlist, the strongest names include "
-            + ", ".join(
-                f"{m['name']}, ticker {m['symbol']}, at {'+' if m['percent'] >= 0 else ''}{m['percent']:.2f} percent"
-                for m in top_gainers
-            )
-            + ". "
-        )
-        if top_laggards:
-            mover_narration += (
-                "On the weaker side of the same watchlist, the laggards include "
-                + ", ".join(
-                    f"{m['name']}, ticker {m['symbol']}, at {'+' if m['percent'] >= 0 else ''}{m['percent']:.2f} percent"
-                    for m in top_laggards
-                )
-                + ". "
-            )
-        mover_narration += (
-            "These are selected large-cap names, not a ranking of every stock in the market. "
-            "They are useful for seeing where momentum is concentrated inside a group of widely followed companies. "
-        )
-    else:
-        mover_narration = (
-            "Large-cap mover data is temporarily unavailable, so we will continue with index, sector, and headline data. "
-        )
-
+    # Dynamic middle & close text
     if day_type == "high activity":
         dynamic_middle = (
             "Today qualifies as a high-activity session based on the size of the moves across indexes, sectors, "
@@ -492,13 +442,13 @@ def make_market_video(report_type, markets):
             "If they diverge, company-specific news or narrow positioning may be doing more of the work. "
             "This is also the kind of session where momentum can change quickly, so watch whether early leaders keep attracting buyers "
             "and whether weak groups continue to make new lows or begin to stabilize. "
-            "Volume, breadth, and confirmation between the major indexes become especially important when the tape is moving fast. "
+            "Volume, breadth, and confirmation between the major indexes become especially important when the tape is moving fast."
         )
         dynamic_close = (
             "Because today's activity level is elevated, this is a session where it makes sense to stay alert for follow-through, "
             "reversals, and new headline catalysts. "
             "If the market keeps confirming the same message across indexes, sectors, and large-cap leaders, the trend is clearer. "
-            "If those signals begin to split apart, the character of the session may be changing. "
+            "If those signals begin to split apart, the character of the session may be changing."
         )
     elif day_type == "active":
         dynamic_middle = (
@@ -506,11 +456,11 @@ def make_market_video(report_type, markets):
             "There is enough movement to make leadership and rotation worth watching closely. "
             "The most useful question is whether the strongest areas can hold their advantage as the session develops. "
             "If sector leaders stay firm while the major indexes remain aligned, the market message is more consistent. "
-            "If leadership rotates quickly from one group to another, the tape may be more tactical and less directional. "
+            "If leadership rotates quickly from one group to another, the tape may be more tactical and less directional."
         )
         dynamic_close = (
             "With a moderate level of activity, the focus stays on confirmation. "
-            "We want to see whether the current leaders remain in control or whether the market settles into a more mixed pattern. "
+            "We want to see whether the current leaders remain in control or whether the market settles into a more mixed pattern."
         )
     else:
         dynamic_middle = (
@@ -518,44 +468,45 @@ def make_market_video(report_type, markets):
             "That does not mean there is nothing to watch; it means the most useful information may come from smaller shifts in leadership "
             "rather than dramatic index moves. "
             "On quieter days, sector rotation and individual-stock strength can stand out more clearly because the major averages are not "
-            "dominating the story. "
+            "dominating the story."
         )
         dynamic_close = (
             "Because today's activity is relatively quiet, there is no reason to stretch the story beyond what the data supports. "
-            "The main job is to keep an eye on whether new headlines or late-session movement change the character of the market. "
+            "The main job is to keep an eye on whether new headlines or late-session movement change the character of the market."
         )
 
     if report_type.lower() == "close":
         session_context = (
             "Now that the regular session is wrapping up, the focus shifts from early direction to what actually held into the close. "
             "The closing tape can tell us whether buyers or sellers maintained control, whether sector leadership survived the full session, "
-            "and whether late-day trading confirmed or challenged the story we saw earlier. "
+            "and whether late-day trading confirmed or challenged the story we saw earlier."
         )
         timing_context = (
             "For a closing report, the final hour matters because institutions rebalance positions, traders reduce risk, "
             "and late headlines can change the character of the day. "
             "The key question is whether the strongest indexes and sectors finished near their highs, faded into the bell, "
-            "or reversed from earlier weakness. "
+            "or reversed from earlier weakness."
         )
         wrap_context = (
             "Looking ahead to the next session, the main things to carry forward are today's strongest and weakest areas, "
-            "whether leadership broadened or narrowed, and whether any late-day headlines could affect the next opening. "
+            "whether leadership broadened or narrowed, and whether any late-day headlines could affect the next opening."
         )
     else:
         session_context = (
             "With the session getting underway, the focus is on whether the early direction can hold as volume builds "
             "and new information is priced into the market. "
             "The opening tape can change quickly, so we want to see whether index direction is confirmed by sector leadership "
-            "and large-cap momentum. "
+            "and large-cap momentum."
         )
         timing_context = (
             "For an opening report, early moves can change quickly as more volume enters the market and new information is priced in. "
-            "The key question is whether the strongest indexes and sectors keep their advantage or whether the tape rotates as the morning develops. "
+            "The key question is whether the strongest indexes and sectors keep their advantage or whether the tape rotates as the morning develops."
         )
         wrap_context = (
             "For the rest of the session, watch whether the major indexes confirm one another, whether sector leadership holds, "
-            "and whether new headlines change the tone before the closing bell. "
+            "and whether new headlines change the tone before the closing bell."
         )
+
     weather = get_nyc_weather()
     weather_condition = weather.get("condition", "unavailable")
 
@@ -573,80 +524,43 @@ def make_market_video(report_type, markets):
         weather_intro = "It's cloudy in New York City, but we'll keep our focus clear on the latest market developments."
     else:
         weather_intro = "Let's take a look at today's market action and the latest developments."
-    narration = (
-            f"Welcome to the Mr. Christian Daily Market Update for "
-            f"{weather_intro} "
-            f"{datetime.now().strftime('%A, %B %d, %Y')}. "
-            f"This is the stock market {report_type.lower()} report. "
-            f"Today's market is currently classified as a {day_type} session based on price movement, sector rotation, "
-            f"large-cap movers, and headline flow. "
 
-            f"First, the major United States stock indexes. "
-            f"{index_sentences} {tone_sentence} {leader_sentence} "
-            f"That gives us the headline direction, but the index numbers are only the first layer of the story. "
-            f"The next question is whether the move is broad, concentrated, or beginning to rotate. "
+    # ---------- Helper: create a polished scene ----------
+    def polish_scene(base_image, scene_index, total_scenes):
+        frame = Image.fromarray(base_image).convert("RGB")
+        frame_draw = ImageDraw.Draw(frame)
 
-            f"Now let's look beneath the surface at sector performance. "
-            f"{sector_leader_sentence} {sector_laggard_sentence} "
-            f"Sector rotation helps tell us whether the market's strength or weakness is being shared across several groups "
-        f"or carried by only a narrow part of the market. "
+        # Top accent rail
+        frame_draw.rectangle((0, 0, width, 10), fill=(39, 104, 189))
 
-        f"{dynamic_middle} "
-
-        f"{news_narration} "
-        f"The important thing with headlines is to separate the fact of the headline from the market's reaction to it. "
-        f"A major story can sound positive or negative and still produce a different price response than expected. "
-        f"That is why we watch both the news and the tape. "
-
-        f"{mover_narration} "
-        f"Large-cap movers can show where investors are making stronger individual-company decisions. "
-        f"A stock outperforming while its sector is also strong may be participating in a broader theme. "
-        f"A stock moving sharply against its sector may be reacting to company-specific information instead. "
-
-        f"{session_context} "
-        f"{timing_context} "
-
-        f"We also want to watch confirmation between the indexes. "
-        f"If the Dow Jones, the S and P 500, and the Nasdaq are moving in the same direction, the message is usually clearer. "
-        f"If they are split, the market may be dealing with rotation, differences in sector exposure, or concentrated leadership. "
-
-        f"{dynamic_close} "
-
-        f"For this {report_type.lower()} update, the overall market tone is {tone}. "
-        f"The strongest and weakest indexes, the leading and lagging sectors, the current headlines, "
-        f"and the large-cap movers together give us a more complete picture than any single number. "
-
-        f"Before we wrap up, here is the key takeaway. "
-        f"{wrap_context} "
-        f"Watch whether the major indexes confirm one another. "
-        f"Watch whether the leading sectors maintain their strength. "
-        f"Watch whether lagging sectors stabilize or weaken further. "
-        f"Watch whether the strongest large-cap names continue to attract buyers. "
-        f"And watch for new economic, earnings, policy, or company headlines that could change momentum. "
-
-        f"We will keep focusing on direction, breadth, sector rotation, momentum, and the market's reaction to new information. "
-        f"This report is for informational purposes only and is not financial advice. "
-        f"Always do your own research and make decisions based on your own objectives and risk tolerance. "
-        f"This is Mr. Christian with your Daily Market Update."
+        # Upper-right show label
+        frame_draw.text(
+            (735, 24),
+            "MR. CHRISTIAN  •  DAILY MARKET UPDATE",
+            fill=(170, 180, 197),
+            font=load_font(20),
         )
 
-    def market_rows(draw, start_y=230, font_size=34):
-            y = start_y
-            for market in markets:
-                if "error" in market:
-                    draw.text((80, y), f"{market['name']}: data unavailable",
-                              fill=(170, 180, 197), font=load_font(font_size))
-                else:
-                    value_color = (55, 163, 27) if market["change"] >= 0 else (255, 51, 43)
-                    sign = "+" if market["change"] >= 0 else ""
-                    draw.text((80, y), market["name"], fill=(245, 247, 250), font=load_font(font_size))
-                    draw.text((450, y), f"{market['price']:,.2f}", fill=(245, 247, 250), font=load_font(font_size))
-                    draw.text((745, y), f"{sign}{market['change']:,.2f}", fill=value_color, font=load_font(font_size))
-                    draw.text((985, y), f"{sign}{market['percent']:.2f}%", fill=value_color, font=load_font(font_size))
-                y += 100
+        # Lower information rail
+        frame_draw.rectangle((0, height - 46, width, height), fill=(7, 12, 22))
+        frame_draw.text(
+            (28, height - 35),
+            f"{report_type.upper()}  •  {datetime.now().strftime('%b %d, %Y')}  •  PRIVATE PREVIEW",
+            fill=(170, 180, 197),
+            font=load_font(19),
+        )
+        frame_draw.text(
+            (1110, height - 35),
+            f"{scene_index:02d}/{total_scenes:02d}",
+            fill=(170, 180, 197),
+            font=load_font(19),
+        )
+        return np.asarray(frame)
 
-    scenes = []
+    # ---------- Build list of (scene_image, narration_text) ----------
+    scene_data = []  # list of (image, text)
 
+    # 1. Title card
     image = Image.new("RGB", (width, height), (11, 18, 32))
     draw = ImageDraw.Draw(image)
     draw.text((70, 70), "Mr. Christian", fill=(245, 247, 250), font=load_font(72))
@@ -656,8 +570,17 @@ def make_market_video(report_type, markets):
     draw.text((70, 365), datetime.now().strftime("%A, %B %d, %Y"), fill=(170, 180, 197), font=load_font(34))
     draw.text((70, 565), f"Session: {day_type.title()}", fill=(245, 247, 250), font=load_font(30))
     draw.text((70, 610), "Narrated private preview", fill=(170, 180, 197), font=load_font(24))
-    scenes.append(np.asarray(image))
 
+    title_text = (
+        f"Welcome to the Mr. Christian Daily Market Update. {weather_intro} "
+        f"{datetime.now().strftime('%A, %B %d, %Y')}. "
+        f"This is the stock market {report_type.lower()} report. "
+        f"Today's market is currently classified as a {day_type} session based on price movement, sector rotation, "
+        f"large-cap movers, and headline flow."
+    )
+    scene_data.append((np.asarray(image), title_text))
+
+    # 2. Major Index Board
     image = Image.new("RGB", (width, height), (11, 18, 32))
     draw = ImageDraw.Draw(image)
     draw.text((70, 55), "Major Index Board", fill=(245, 247, 250), font=load_font(58))
@@ -665,52 +588,70 @@ def make_market_video(report_type, markets):
     draw.text((450, 155), "PRICE", fill=(170, 180, 197), font=load_font(28))
     draw.text((745, 155), "CHANGE", fill=(170, 180, 197), font=load_font(28))
     draw.text((985, 155), "PERCENT", fill=(170, 180, 197), font=load_font(28))
-    market_rows(draw)
-    scenes.append(np.asarray(image))
 
+    y = 230
+    for market in markets:
+        if "error" in market:
+            draw.text((80, y), f"{market['name']}: data unavailable", fill=(170, 180, 197), font=load_font(34))
+        else:
+            value_color = (55, 163, 27) if market["change"] >= 0 else (255, 51, 43)
+            sign = "+" if market["change"] >= 0 else ""
+            draw.text((80, y), market["name"], fill=(245, 247, 250), font=load_font(34))
+            draw.text((450, y), f"{market['price']:,.2f}", fill=(245, 247, 250), font=load_font(34))
+            draw.text((745, y), f"{sign}{market['change']:,.2f}", fill=value_color, font=load_font(34))
+            draw.text((985, y), f"{sign}{market['percent']:.2f}%", fill=value_color, font=load_font(34))
+        y += 100
+
+    index_text = (
+        f"First, the major United States stock indexes. {index_sentences} {tone_sentence} "
+        f"That gives us the headline direction, but the index numbers are only the first layer of the story. "
+        f"The next question is whether the move is broad, concentrated, or beginning to rotate."
+    )
+    scene_data.append((np.asarray(image), index_text))
+
+    # 3. Index Leadership
     image = Image.new("RGB", (width, height), (11, 18, 32))
     draw = ImageDraw.Draw(image)
     draw.text((70, 55), "Index Leadership", fill=(245, 247, 250), font=load_font(58))
     draw.text((70, 150), f"Broad market tone: {tone}", fill=(170, 180, 197), font=load_font(34))
     if strongest:
-            draw.text((80, 280), "Strongest index", fill=(170, 180, 197), font=load_font(30))
-            draw.text((80, 340), f"{strongest['name']}  {'+' if strongest['percent'] >= 0 else ''}{strongest['percent']:.2f}%",
-                      fill=(245, 247, 250), font=load_font(48))
+        draw.text((80, 280), "Strongest index", fill=(170, 180, 197), font=load_font(30))
+        draw.text((80, 340), f"{strongest['name']}  {'+' if strongest['percent'] >= 0 else ''}{strongest['percent']:.2f}%",
+                  fill=(245, 247, 250), font=load_font(48))
     if weakest:
-            draw.text((80, 470), "Weakest index", fill=(170, 180, 197), font=load_font(30))
-            draw.text((80, 530), f"{weakest['name']}  {'+' if weakest['percent'] >= 0 else ''}{weakest['percent']:.2f}%",
-                      fill=(245, 247, 250), font=load_font(48))
-    scenes.append(np.asarray(image))
+        draw.text((80, 470), "Weakest index", fill=(170, 180, 197), font=load_font(30))
+        draw.text((80, 530), f"{weakest['name']}  {'+' if weakest['percent'] >= 0 else ''}{weakest['percent']:.2f}%",
+                  fill=(245, 247, 250), font=load_font(48))
 
+    scene_data.append((np.asarray(image), leader_sentence or "Here is the index leadership picture."))
+
+    # 4. Sector Leaders
     image = Image.new("RGB", (width, height), (11, 18, 32))
     draw = ImageDraw.Draw(image)
     draw.text((70, 55), "Sector Leaders", fill=(245, 247, 250), font=load_font(58))
     y = 190
     for sector in strongest_sectors:
         sign = "+" if sector["percent"] >= 0 else ""
-        draw.text(
-            (90, y), 
-            f"{sector['name']}: {sign}{sector['percent']:.2f}%",
-            fill=(55, 163, 27) if sector["percent"] >= 0 else (255, 51, 43),
-            font=load_font(42)
-        )
+        draw.text((90, y), f"{sector['name']}: {sign}{sector['percent']:.2f}%",
+                  fill=(55, 163, 27) if sector["percent"] >= 0 else (255, 51, 43), font=load_font(42))
         y += 120
-    scenes.append(np.asarray(image))
 
+    scene_data.append((np.asarray(image), sector_leader_sentence or "Here are the leading sectors."))
+
+    # 5. Sector Laggards
     image = Image.new("RGB", (width, height), (11, 18, 32))
     draw = ImageDraw.Draw(image)
     draw.text((70, 55), "Sector Laggards", fill=(245, 247, 250), font=load_font(58))
     y = 190
     for sector in weakest_sectors:
         sign = "+" if sector["percent"] >= 0 else ""
-        draw.text(
-            (90, y), f"{sector['name']}: {sign}{sector['percent']:.2f}%",
-            fill=(55, 163, 27) if sector["percent"] >= 0 else (255, 51, 43),
-            font=load_font(42))
+        draw.text((90, y), f"{sector['name']}: {sign}{sector['percent']:.2f}%",
+                  fill=(55, 163, 27) if sector["percent"] >= 0 else (255, 51, 43), font=load_font(42))
         y += 120
-    scenes.append(np.asarray(image))
 
-    # Market headlines
+    scene_data.append((np.asarray(image), sector_laggard_sentence or "Here are the weakest sector groups."))
+
+    # 6. News stories (can be multiple scenes)
     if news_stories:
         for page_index in range(0, len(news_stories), 3):
             page_stories = news_stories[page_index:page_index + 3]
@@ -718,111 +659,97 @@ def make_market_video(report_type, markets):
             draw = ImageDraw.Draw(image)
             draw.text((70, 55), "Top Market Stories", fill=(245, 247, 250), font=load_font(58))
             y = 150
+            page_text_parts = []
 
             for story_index, story in enumerate(page_stories, start=page_index + 1):
-                draw.text(
-                    (80, y),
-                    f"{story_index}. {story['publisher']}",
-                    fill=(170, 180, 197),
-                    font=load_font(26),
-                    )
+                draw.text((80, y), f"{story_index}. {story['publisher']}", fill=(170, 180, 197), font=load_font(26))
                 y += 45
-
                 wrapped = textwrap.wrap(story["title"], width=54)[:3]
                 for line in wrapped:
-                        draw.text(
-                            (100, y),
-                            line,
-                            fill=(245, 247, 250),
-                            font=load_font(30),
-                        )
-                        y += 42
+                    draw.text((100, y), line, fill=(245, 247, 250), font=load_font(30))
+                    y += 42
                 y += 42
+                page_text_parts.append(f"Story {story_index}: {story['title']}. Source: {story['publisher']}.")
 
-                draw.text(
-                    (70, 655),
-                    "Headlines only â¢ Verify full reporting before drawing conclusions",
-                    fill=(170, 180, 197),
-                    font=load_font(21),
-                )
-                scenes.append(np.asarray(image))
+            draw.text((70, 655), "Headlines only • Verify full reporting before drawing conclusions",
+                      fill=(170, 180, 197), font=load_font(21))
+
+            news_text = " ".join(page_text_parts)
+            if page_index == 0:
+                news_text = "Now let's turn to the top market stories on the radar. " + news_text
+            scene_data.append((np.asarray(image), news_text))
     else:
-            image = Image.new("RGB", (width, height), (11, 18, 32))
-            draw = ImageDraw.Draw(image)
-            draw.text((70, 55), "Top Market Stories", fill=(245, 247, 250), font=load_font(58))
-            draw.text((90, 260), "Headlines temporarily unavailable",
-                      fill=(245, 247, 250), font=load_font(40))
-            draw.text((90, 330), "Continuing with verified market data",
-                      fill=(170, 180, 197), font=load_font(30))
-            scenes.append(np.asarray(image))
+        image = Image.new("RGB", (width, height), (11, 18, 32))
+        draw = ImageDraw.Draw(image)
+        draw.text((70, 55), "Top Market Stories", fill=(245, 247, 250), font=load_font(58))
+        draw.text((90, 260), "Headlines temporarily unavailable", fill=(245, 247, 250), font=load_font(40))
+        draw.text((90, 330), "Continuing with verified market data", fill=(170, 180, 197), font=load_font(30))
+        scene_data.append((np.asarray(image),
+                           "Current market headlines are temporarily unavailable, so this report will stay focused on verified index, sector, and stock-price data."))
 
-    # Large-cap stock movers
+    # 7. Large-Cap Leaders
     image = Image.new("RGB", (width, height), (11, 18, 32))
     draw = ImageDraw.Draw(image)
     draw.text((70, 55), "Large-Cap Leaders", fill=(245, 247, 250), font=load_font(58))
     draw.text((70, 125), "Selected liquid watchlist", fill=(170, 180, 197), font=load_font(25))
     y = 205
-
+    gainer_text_parts = []
     if top_gainers:
         for mover in top_gainers:
-                sign = "+" if mover["percent"] >= 0 else ""
-                draw.text(
-                    (90, y),
-                    f"{mover['symbol']}  {mover['name']}",
-                    fill=(245, 247, 250),
-                    font=load_font(34),
-                )
-                draw.text(
-                    (885, y),
-                    f"{sign}{mover['percent']:.2f}%",
-                    fill=(55, 163, 27) if mover["percent"] >= 0 else (255, 51, 43),
-                    font=load_font(38),
-                )
-                y += 120
+            sign = "+" if mover["percent"] >= 0 else ""
+            draw.text((90, y), f"{mover['symbol']}  {mover['name']}", fill=(245, 247, 250), font=load_font(34))
+            draw.text((885, y), f"{sign}{mover['percent']:.2f}%",
+                      fill=(55, 163, 27) if mover["percent"] >= 0 else (255, 51, 43), font=load_font(38))
+            y += 120
+            gainer_text_parts.append(
+                f"{mover['name']}, ticker {mover['symbol']}, at {sign}{mover['percent']:.2f} percent"
+            )
     else:
-            draw.text((90, 285), "Mover data temporarily unavailable",
-                      fill=(170, 180, 197), font=load_font(34))
-    scenes.append(np.asarray(image))
+        draw.text((90, 285), "Mover data temporarily unavailable", fill=(170, 180, 197), font=load_font(34))
 
+    if gainer_text_parts:
+        movers_text = (
+            "Now for the large-cap mover check. Among our selected liquid watchlist, the strongest names include "
+            + ", ".join(gainer_text_parts) + "."
+        )
+    else:
+        movers_text = "Large-cap mover data is temporarily unavailable."
+    scene_data.append((np.asarray(image), movers_text))
+
+    # 8. Large-Cap Laggards
     image = Image.new("RGB", (width, height), (11, 18, 32))
     draw = ImageDraw.Draw(image)
     draw.text((70, 55), "Large-Cap Laggards", fill=(245, 247, 250), font=load_font(58))
     draw.text((70, 125), "Selected liquid watchlist", fill=(170, 180, 197), font=load_font(25))
     y = 205
+    laggard_text_parts = []
     if top_laggards:
         for mover in top_laggards:
-                sign = "+" if mover["percent"] >= 0 else ""
-                draw.text(
-                    (90, y),
-                    f"{mover['symbol']}  {mover['name']}",
-                    fill=(245, 247, 250),
-                    font=load_font(34),
-                )
-                draw.text(
-                    (885, y),
-                    f"{sign}{mover['percent']:.2f}%",
-                    fill=(55, 163, 27) if mover["percent"] >= 0 else (255, 51, 43),
-                    font=load_font(38),
-                )
-                y += 120
+            sign = "+" if mover["percent"] >= 0 else ""
+            draw.text((90, y), f"{mover['symbol']}  {mover['name']}", fill=(245, 247, 250), font=load_font(34))
+            draw.text((885, y), f"{sign}{mover['percent']:.2f}%",
+                      fill=(55, 163, 27) if mover["percent"] >= 0 else (255, 51, 43), font=load_font(38))
+            y += 120
+            laggard_text_parts.append(
+                f"{mover['name']}, ticker {mover['symbol']}, at {sign}{mover['percent']:.2f} percent"
+            )
     else:
-        draw.text(
-        (90, 285),
-        "Mover data temporarily unavailable",
-        fill=(170, 180, 197), 
-        font=load_font(34),
-    )
-        
-    scenes.append(np.asarray(image))
+        draw.text((90, 285), "Mover data temporarily unavailable", fill=(170, 180, 197), font=load_font(34))
 
+    if laggard_text_parts:
+        laggards_text = (
+            "On the weaker side of the same watchlist, the laggards include "
+            + ", ".join(laggard_text_parts) + ". "
+            "These are selected large-cap names, not a ranking of every stock in the market."
+        )
+    else:
+        laggards_text = "Laggard data is temporarily unavailable."
+    scene_data.append((np.asarray(image), laggards_text))
+
+    # 9. What To Watch
     image = Image.new("RGB", (width, height), (11, 18, 32))
     draw = ImageDraw.Draw(image)
-    draw.text(
-        (70, 55),
-        "What To Watch", 
-        fill=(245, 247, 250), 
-        font=load_font(58),
-    )
+    draw.text((70, 55), "What To Watch", fill=(245, 247, 250), font=load_font(58))
     items = [
         "• Does the opening direction hold?",
         "• Do leading sectors keep their strength?",
@@ -831,35 +758,17 @@ def make_market_video(report_type, markets):
     ]
     y = 180
     for item in items:
-        draw.text(
-        (90, y), 
-        item, 
-        fill=(245, 247, 250), 
-        font=load_font(34),
-    )
-    y += 105
-    scenes.append(np.asarray(image))
+        draw.text((90, y), item, fill=(245, 247, 250), font=load_font(34))
+        y += 105
 
+    scene_data.append((np.asarray(image), dynamic_middle))
+
+    # 10. Session Checklist / Closing Takeaways
     image = Image.new("RGB", (width, height), (11, 18, 32))
     draw = ImageDraw.Draw(image)
-        
-    checklist_title = (
-        "Closing Takeaways" 
-        if report_type.lower() == "close" 
-        else "Session Checklist"
-    )
-    draw.text(
-        (70, 55), 
-        checklist_title, 
-        fill=(245, 247, 250), 
-        font=load_font(58),
-    )
-    draw.text(
-        (70, 120), 
-        f"Session type: {day_type.title()}", 
-        fill=(170, 180, 197), 
-        font=load_font(27), 
-    )
+    checklist_title = "Closing Takeaways" if report_type.lower() == "close" else "Session Checklist"
+    draw.text((70, 55), checklist_title, fill=(245, 247, 250), font=load_font(58))
+    draw.text((70, 120), f"Session type: {day_type.title()}", fill=(170, 180, 197), font=load_font(27))
     checklist_items = [
         "Major indexes confirming?",
         "Sector leadership holding?",
@@ -867,188 +776,145 @@ def make_market_video(report_type, markets):
         "Large-cap momentum continuing?",
         "New headlines changing the tape?",
     ]
-        
     y = 190
     for item in checklist_items:
-        draw.text(
-        (95, y), 
-        f"-  {item}", 
-        fill=(245, 247, 250), 
-        font=load_font(34),
-    )
-    y += 92
-        
-    scenes.append(np.asarray(image))
+        draw.text((95, y), f"-  {item}", fill=(245, 247, 250), font=load_font(34))
+        y += 92
 
+    scene_data.append((np.asarray(image), f"{session_context} {timing_context}"))
+
+    # 11. Market Snapshot Recap
     image = Image.new("RGB", (width, height), (11, 18, 32))
     draw = ImageDraw.Draw(image)
-        
-    draw.text(
-        (70, 55), 
-        "Market Snapshot Recap", 
-        fill=(245, 247, 250), 
-        font=load_font(58),
-    )
-        
+    draw.text((70, 55), "Market Snapshot Recap", fill=(245, 247, 250), font=load_font(58))
     y = 175
     for market in valid_markets:
         sign = "+" if market["percent"] >= 0 else ""
-            
-        color = (
-        (55, 163, 27) 
-        if market["percent"] >= 0 
-        else (255, 51, 43)
-    )
-            
-    draw.text(
-        (90, y), 
-        f"{market['name']}: {sign}{market['percent']:.2f}%", 
-        fill=color, 
-        font=load_font(40),
-    )
-            
-    y += 92
+        color = (55, 163, 27) if market["percent"] >= 0 else (255, 51, 43)
+        draw.text((90, y), f"{market['name']}: {sign}{market['percent']:.2f}%", fill=color, font=load_font(40))
+        y += 92
     if strongest_sectors:
-        draw.text(
-            (90, 500), 
-            f"Top sector: {strongest_sectors[0]['name']}",
-            fill=(245, 247, 250), 
-            font=load_font(34),
-    )
-    draw.text(
-        (70, 645),
-        "Informational purposes only • Not financial advice",
-        fill=(170, 180, 197), 
-        font=load_font(24),
-    )
-    scenes.append(np.asarray(image))
+        draw.text((90, 500), f"Top sector: {strongest_sectors[0]['name']}", fill=(245, 247, 250), font=load_font(34))
+    draw.text((70, 645), "Informational purposes only • Not financial advice", fill=(170, 180, 197), font=load_font(24))
 
-    # Closing card
+    scene_data.append((np.asarray(image), dynamic_close))
+
+    # 12. Closing card
     image = Image.new("RGB", (width, height), (11, 18, 32))
-    draw =ImageDraw.Draw(image)
-        
-    draw.text(
-        (70, 115),
-        "Mr. Christian", 
-        fill=(245, 247, 250), 
-        font=load_font(72),
-    )
-    draw.text(
-        (70, 225),
-        "Daily Market Update", 
-        fill=(170, 180, 197), 
-        font=load_font(46),
-    )
+    draw = ImageDraw.Draw(image)
+    draw.text((70, 115), "Mr. Christian", fill=(245, 247, 250), font=load_font(72))
+    draw.text((70, 225), "Daily Market Update", fill=(170, 180, 197), font=load_font(46))
     draw.rectangle((70, 300, 430, 308), fill=(39, 104, 189))
-        
-    draw.text(
-        (70, 360), 
-        "Direction |  Breadth |  Rotation |  Momentum", 
-        fill=(245, 247, 250), 
-        font=load_font(34),
+    draw.text((70, 360), "Direction |  Breadth |  Rotation |  Momentum", fill=(245, 247, 250), font=load_font(34))
+    draw.text((70, 455), "Thanks for watching.", fill=(245, 247, 250), font=load_font(38))
+    draw.text((70, 520), "Informational purposes only • Not financial advice", fill=(170, 180, 197), font=load_font(24))
+
+    closing_text = (
+        f"Before we wrap up, here is the key takeaway. {wrap_context} "
+        f"Watch whether the major indexes confirm one another. "
+        f"Watch whether the leading sectors maintain their strength. "
+        f"Watch whether lagging sectors stabilize or weaken further. "
+        f"Watch whether the strongest large-cap names continue to attract buyers. "
+        f"And watch for new economic, earnings, policy, or company headlines that could change momentum. "
+        f"This report is for informational purposes only and is not financial advice. "
+        f"Always do your own research and make decisions based on your own objectives and risk tolerance. "
+        f"This is Mr. Christian with your Daily Market Update."
     )
-    draw.text(
-        (70, 455),
-        "Thanks for watching.", 
-        fill=(245, 247, 250), 
-        font=load_font(38),
+    scene_data.append((np.asarray(image), closing_text))
+
+    # ---------- Polish all scenes ----------
+    total_scenes = len(scene_data)
+    polished = []
+    for idx, (img, text) in enumerate(scene_data, start=1):
+        polished.append((polish_scene(img, idx, total_scenes), text))
+
+    # ---------- Generate per-scene audio + write synchronized video ----------
+    temp_dir = Path(tempfile.gettempdir())
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    silent_path = temp_dir / f"market-{report_type.lower()}-{timestamp}-silent.mp4"
+    final_audio_path = temp_dir / f"market-{report_type.lower()}-{timestamp}-full.mp3"
+    narrated_path = temp_dir / f"market-{report_type.lower()}-{timestamp}-narrated.mp4"
+
+    voice = os.environ.get("TTS_VOICE", "en-US-GuyNeural")
+    audio_clips = []
+
+    writer = imageio.get_writer(
+        silent_path,
+        fps=fps,
+        codec="libx264",
+        quality=6,
+        macro_block_size=None,
     )
-    draw.text(
-        (70, 520), 
-        "Informational purposes only • Not financial advice", 
-        fill=(170, 180, 197), 
-        font=load_font(24),
-    )
-    scenes.append(np.asarray(image))
 
-    # Broadcast polish: add consistent original branding to every scene.
-    polished_scenes = []
-    for scene_index, scene in enumerate(scenes, start=1):
-        frame = Image.fromarray(scene).convert("RGB")
-        frame_draw = ImageDraw.Draw(frame)
+    try:
+        for i, (scene_img, text) in enumerate(polished):
+            # Generate audio for this scene
+            clip_path = temp_dir / f"scene-{i:02d}-{timestamp}.mp3"
+            edge_tts.Communicate(text, voice=voice, rate="-4%").save_sync(str(clip_path))
+            audio_clips.append(clip_path)
 
-        # Top accent rail
-        frame_draw.rectangle((0, 0, width, 10), fill=(39, 104, 189))
-
-        # Small upper-right show label
-        show_label = "MR. CHRISTIAN  â¢  DAILY MARKET UPDATE"
-        frame_draw.text(
-            (735, 24),
-            show_label,
-            fill=(170, 180, 197),
-            font=load_font(20),
-        )
-
-        # Lower information rail
-        frame_draw.rectangle((0, height - 46, width, height), fill=(7, 12, 22))
-        frame_draw.text(
-             (28, height - 35),
-             f"{report_type.upper()}  â¢  {datetime.now().strftime('%b %d, %Y')}  â¢  PRIVATE PREVIEW",
-             fill=(170, 180, 197),
-             font=load_font(19),
-        )
-
-        # Scene counter gives the show a cleaner broadcast rhythm.
-        frame_draw.text(
-            (1110, height - 35),
-            f"{scene_index:02d}/{len(scenes):02d}",
-            fill=(170, 180, 197),
-            font=load_font(19),
-        )
-
-        polished_scenes.append(np.asarray(frame))
-
-        scenes = polished_scenes
-
-        silent_path = (
-            Path(tempfile.gettempdir())
-            / f"market-{report_type.lower()}-{datetime.now():%Y%m%d-%H%M%S}-silent.mp4"
-        )
-        audio_path = silent_path.with_suffix(".mp3")
-        narrated_path = silent_path.with_name(
-            silent_path.stem.replace("-silent", "-narrated") + ".mp4"
-        )
-        
-        writer = imageio.get_writer(
-            silent_path,
-            fps=fps,
-            codec="libx264",
-            quality=6,
-            macro_block_size=None,
-        )
-
-        try:
-            frames_per_scene = scene_seconds * fps
-            for scene in scenes:
-                for _ in range(frames_per_scene):
-                    writer.append_data(scene)
-        finally:
-            writer.close()
-
-        try:
-            voice = os.environ.get("TTS_VOICE", "en-US-GuyNeural")
-            edge_tts.Communicate(narration, voice=voice, rate="+2%").save_sync(str(audio_path))
-
-            ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
-            subprocess.run(
-                [
-                    ffmpeg, "-y",
-                    "-i", str(silent_path),
-                    "-i", str(audio_path),
-                    "-c:v", "copy",
-                    "-c:a", "aac",
-                    "-b:a", "192k",
-                    "-shortest",
-                    str(narrated_path),
-                ],
-                check=True,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+            # Measure duration
+            result = subprocess.run(
+                [imageio_ffmpeg.get_ffmpeg_exe(), "-i", str(clip_path)],
+                capture_output=True, text=True
             )
-            return narrated_path
-        except Exception as exc:
-            print(f"Narration unavailable; using silent video: {exc}")
-            return silent_path
+            duration = 3.0  # fallback
+            for line in result.stderr.splitlines():
+                if "Duration" in line:
+                    time_str = line.split("Duration:")[1].split(",")[0].strip()
+                    h, m, s = time_str.split(":")
+                    duration = int(h) * 3600 + int(m) * 60 + float(s)
+                    break
+
+            frames_needed = max(1, int(duration * fps))
+            for _ in range(frames_needed):
+                writer.append_data(scene_img)
+
+            print(f"Scene {i+1}/{total_scenes}: {duration:.1f}s → {frames_needed} frames", flush=True)
+
+    finally:
+        writer.close()
+
+    # Concatenate all audio clips
+    concat_list = temp_dir / f"concat-{timestamp}.txt"
+    with open(concat_list, "w") as f:
+        for clip in audio_clips:
+            f.write(f"file '{clip}'\n")
+
+    subprocess.run(
+        [
+            imageio_ffmpeg.get_ffmpeg_exe(), "-y",
+            "-f", "concat", "-safe", "0",
+            "-i", str(concat_list),
+            "-c", "copy",
+            str(final_audio_path),
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+    # Mux video + full audio
+    try:
+        subprocess.run(
+            [
+                imageio_ffmpeg.get_ffmpeg_exe(), "-y",
+                "-i", str(silent_path),
+                "-i", str(final_audio_path),
+                "-c:v", "copy",
+                "-c:a", "aac",
+                "-b:a", "192k",
+                "-shortest",
+                str(narrated_path),
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        return narrated_path
+    except Exception as exc:
+        print(f"Narration mux failed; returning silent video: {exc}")
+        return silent_path
 
 
 def upload_video(video_path, report_type, markets):
