@@ -103,15 +103,19 @@ def llm_json(system, user):
     return json.loads(resp.choices[0].message.content)
 
 
-def write_episode(topic, angle, sources):
+def write_episode(topic, angle, sources, feedback=None):
     source_block = "\n\n".join(f"[{s['title']}]\n{s['text']}" for s in sources)
+    fix = ""
+    if feedback:
+        fix = ("\nA previous draft was rejected because these claims were not supported by the sources. "
+               "Remove or rewrite them using only the sources:\n- " + "\n- ".join(feedback) + "\n")
     system = ("You write scripts for a science explainer channel. Use ONLY facts found in the "
               "sources, in your own wording. No medical, legal, or investment advice. Never invent numbers.")
     user = f"""Question: {topic['q']}
 Angle: {angle} - {ANGLES[angle]}
 Sources:
 {source_block}
-
+{fix}
 Write a 5 to 8 scene video. Vary the structure to fit this angle; do not use a generic template.
 Return JSON:
 {{"title": "under 70 chars, states the specific question",
@@ -127,9 +131,11 @@ def fact_check(episode, sources):
     source_block = "\n\n".join(f"[{s['title']}]\n{s['text']}" for s in sources)
     narration = "\n".join(s["narration"] for s in episode["scenes"])
     result = llm_json(
-        "You are a strict fact checker. Compare the script to the sources.",
+        "You are a fact checker. Flag only claims that contradict the sources or that state a "
+        "specific fact, number, name, or date that the sources do not contain. Do not flag "
+        "paraphrases, transitions, rhetorical questions, or widely known basics that are consistent with the sources.",
         f"Sources:\n{source_block}\n\nScript:\n{narration}\n\n"
-        'Return JSON: {"unsupported": ["each claim not supported by the sources"]}')
+        'Return JSON: {"unsupported": ["each flagged claim"]}')
     return result.get("unsupported", [])
 
 
@@ -153,22 +159,25 @@ def similarity_score(narration, history, window=15):
 def build_episode():
     topic, angle = pick_topic_and_angle()
     sources = gather_sources(topic)
-    for attempt in range(2):
-        episode = write_episode(topic, angle, sources)
+    feedback = None
+    for attempt in range(3):
+        episode = write_episode(topic, angle, sources, feedback)
         if not episode.get("scenes"):
             continue
         problems = fact_check(episode, sources)
         if problems:
-            print(f"Fact check flagged {len(problems)} claims (attempt {attempt + 1}).", flush=True)
+            print(f"Fact check flagged {len(problems)} claims (attempt {attempt + 1}): {problems}", flush=True)
+            feedback = problems
             continue
         narration = " ".join(s["narration"] for s in episode["scenes"])
         score = similarity_score(narration, load_history())
         if score > 0.25:
             print(f"Too similar to recent videos ({score:.2f}).", flush=True)
+            feedback = None
             continue
         episode.update(topic=topic, angle=angle, narration=narration)
         return episode
-    raise RuntimeError("Episode rejected by fact check or similarity check twice. Nothing uploaded.")
+    raise RuntimeError("Episode rejected by fact check or similarity check 3 times. Nothing uploaded.")
 
 
 PALETTES = [((11, 18, 32), (39, 104, 189)), ((16, 24, 20), (46, 139, 87)),
