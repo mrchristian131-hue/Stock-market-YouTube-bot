@@ -1131,8 +1131,128 @@ def run_close():
     return start_private_upload("Close")
 
 
+# ================= SCIENCE VIDEO JOB =================
+def render_science_video(scene_data):
+    fps = 6
+    tempdir = Path(tempfile.gettempdir())
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    silent_path = tempdir / f"science-{timestamp}-silent.mp4"
+    final_audio_path = tempdir / f"science-{timestamp}-full.mp3"
+    narrated_path = tempdir / f"science-{timestamp}-narrated.mp4"
+    voice = os.environ.get("TTS_VOICE", "en-US-GuyNeural")
+    audio_clips = []
+    writer = imageio.get_writer(str(silent_path), fps=fps, codec="libx264", quality=6, macro_block_size=None)
+    try:
+        for i, (scene_img, text) in enumerate(scene_data):
+            clip_path = tempdir / f"science-scene-{i:02d}-{timestamp}.mp3"
+            edge_tts.Communicate(text, voice, rate="-4%").save_sync(str(clip_path))
+            audio_clips.append(clip_path)
+            result = subprocess.run(
+                [imageio_ffmpeg.get_ffmpeg_exe(), "-i", str(clip_path)],
+                capture_output=True, text=True,
+            )
+            duration = 3.0
+            for line in result.stderr.splitlines():
+                if "Duration" in line:
+                    time_str = line.split("Duration:")[1].split(",")[0].strip()
+                    h, m, s = time_str.split(":")
+                    duration = int(h) * 3600 + int(m) * 60 + float(s)
+                    break
+            for _ in range(max(1, int(duration * fps))):
+                writer.append_data(scene_img)
+    finally:
+        writer.close()
+
+    concat_list = tempdir / f"science-concat-{timestamp}.txt"
+    with open(concat_list, "w") as f:
+        for clip in audio_clips:
+            f.write(f"file '{clip}'\n")
+    subprocess.run(
+        [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-f", "concat", "-safe", "0",
+         "-i", str(concat_list), "-c", "copy", str(final_audio_path)],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    try:
+        subprocess.run(
+            [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-i", str(silent_path),
+             "-i", str(final_audio_path), "-c:v", "copy", "-c:a", "aac",
+             "-b:a", "192k", "-shortest", str(narrated_path)],
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        return narrated_path
+    except Exception as exc:
+        print(f"Science narration mux failed, returning silent video: {exc}", flush=True)
+        return silent_path
+
+
+def upload_science_video(video_path, title, description):
+    youtube = youtube_service()
+    body = {
+        "snippet": {"title": title[:100], "description": description, "categoryId": "27"},
+        "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False},
+    }
+    media = MediaFileUpload(str(video_path), mimetype="video/mp4", resumable=True)
+    insert_request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+    response = None
+    while response is None:
+        _, response = insert_request.next_chunk()
+    return response
+
+
+def background_science_upload():
+    import science
+    video_path = None
+    try:
+        with JOB_LOCK:
+            JOB_STATUS["running"] = True
+            JOB_STATUS["report_type"] = "Science"
+            JOB_STATUS["message"] = "Researching and writing science episode..."
+            JOB_STATUS["video_id"] = None
+        episode = science.build_episode()
+        with JOB_LOCK:
+            JOB_STATUS["message"] = "Rendering science video..."
+        video_path = render_science_video(science.make_science_scenes(episode))
+        with JOB_LOCK:
+            JOB_STATUS["message"] = "Uploading private science video..."
+        response = upload_science_video(video_path, episode["title"], episode["description"])
+        science.record_history(episode)
+        with JOB_LOCK:
+            JOB_STATUS["running"] = False
+            JOB_STATUS["message"] = "Science video uploaded as private."
+            JOB_STATUS["video_id"] = response.get("id")
+        print(f"Science video uploaded: {response.get('id')}", flush=True)
+    except Exception as exc:
+        print(f"Science job failed: {type(exc).__name__}: {exc}", flush=True)
+        with JOB_LOCK:
+            JOB_STATUS["running"] = False
+            JOB_STATUS["message"] = f"Science job failed: {type(exc).__name__}: {exc}"
+            JOB_STATUS["video_id"] = None
+    finally:
+        if video_path and Path(video_path).exists():
+            Path(video_path).unlink(missing_ok=True)
+
+
+@app.route("/run/science")
+def run_science():
+    cron_secret = os.environ.get("CRON_SECRET")
+    if cron_secret and request.args.get("key") != cron_secret:
+        return "Unauthorized", 401
+    with JOB_LOCK:
+        if JOB_STATUS["running"]:
+            return '<h2>A video job is already running</h2><p><a href="/job/status">Check job status</a></p>', 409
+        JOB_STATUS["running"] = True
+        JOB_STATUS["report_type"] = "Science"
+        JOB_STATUS["message"] = "Starting science video..."
+        JOB_STATUS["video_id"] = None
+    threading.Thread(target=background_science_upload, daemon=True, name="science-video-job").start()
+    return '<h2>Science video started</h2><p><a href="/job/status">Check job status</a></p>'
+
+
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] in {"cron-open", "cron-close"}:
+    if len(sys.argv) > 1 and sys.argv[1] == "cron-science":
+        background_science_upload()
+    elif len(sys.argv) > 1 and sys.argv[1] in ("cron-open", "cron-close"):
         run_scheduled_upload("Open" if sys.argv[1] == "cron-open" else "Close")
     else:
-        app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5000")))
+        app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
+
